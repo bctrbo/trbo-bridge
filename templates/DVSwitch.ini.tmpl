@@ -1,0 +1,13 @@
+; {{.Header}}
+; Based on DVSwitch DVSwitch.ini at {{.Pins.MMDVMBridge}}. Only [DMR] is used: the TLV ports must
+; mirror Analog_Bridge [AMBE_AUDIO] (its txPort is our rxPort and the other way round).
+; exportTG must stay 0: any other value relabels every inbound call as that TG (M0). It is not a filter;
+; the talkgroup lock belongs on the server.
+[DMR]
+address = 127.0.0.1
+txPort = {{.Ports.TLVFromMMDVM}}
+rxPort = {{.Ports.TLVToMMDVM}}
+slot = {{.C.Talkgroup.Slot}}
+exportTG = 0
+hangTimerInFrames = 0
+talkerAlias = %callsign %location %description

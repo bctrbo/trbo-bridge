@@ -1,0 +1,46 @@
+; {{.Header}}
+; Based on DVSwitch Analog_Bridge.ini at {{.Pins.AnalogBridge}}.
+
+[GENERAL]
+logLevel = 2
+exportMetadata = true
+transferRootDir = /tmp
+subscriberFile = /var/lib/dvswitch/subscriber_ids.csv
+decoderFallBack = true
+useEmulator = {{if eq .C.Vocoder.Type "emulator"}}true{{else}}false{{end}}
+emulatorAddress = 127.0.0.1:{{.Ports.Emulator}}
+pcmPort = 2222
+
+[AMBE_AUDIO]
+address = 127.0.0.1
+txPort = {{.Ports.TLVToMMDVM}}
+rxPort = {{.Ports.TLVFromMMDVM}}
+ambeMode = DMR
+minTxTimeMS = {{.C.Talkgroup.MinTxMS}}
+gatewayDmrId = {{.C.Identity.Source}}
+; repeaterID is metadata that never reaches the network; it only has to differ from gatewayDmrId (exit 254)
+repeaterID = {{.C.Identity.RepeaterField}}
+txTg = {{.C.Talkgroup.TG}}
+txTs = {{.C.Talkgroup.Slot}}
+colorCode = {{.C.Talkgroup.ColorCode}}
+
+; Asterisk rxchannel = USRP/127.0.0.1:{{.Ports.USRPToASL}}:{{.Ports.USRPFromASL}} (Asterisk binds the second port)
+[USRP]
+address = 127.0.0.1
+txPort = {{.Ports.USRPFromASL}}
+rxPort = {{.Ports.USRPToASL}}
+usrpAudio = {{.C.Audio.ToAnalog.Mode}}
+usrpGain = {{printf "%.2f" .C.Audio.ToAnalog.Gain}}
+usrpAGC = {{join .C.Audio.ToAnalog.AGC}}
+tlvAudio = {{.C.Audio.ToDMR.Mode}}
+tlvGain = {{printf "%.2f" .C.Audio.ToDMR.Gain}}
+
+[DV3000]
+{{- if eq .C.Vocoder.Type "dv3000"}}
+address = {{.C.Vocoder.DV3000.Device}}
+baud = {{.C.Vocoder.DV3000.Baud}}
+serial = true
+{{- else}}
+address = 127.0.0.1
+rxPort = 2460
+{{- end}}

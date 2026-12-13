@@ -1,0 +1,14 @@
+# managed by trbo-bridge: do not edit. Change /etc/trbo-bridge/bridge.yaml and run `trbo-bridge apply`.
+[Unit]
+Description=trbo-bridge: drop non-loopback traffic to the bridge's internal UDP ports
+Before=trbo-md380emu.service trbo-mmdvm-bridge.service trbo-analog-bridge.service
+After=nftables.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/trbo-bridge/firewall.nft
+ExecStop=/usr/sbin/nft delete table inet trbo_bridge
+
+[Install]
+WantedBy=multi-user.target

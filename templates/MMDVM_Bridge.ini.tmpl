@@ -1,0 +1,100 @@
+# {{.Header}}
+# Based on DVSwitch MMDVM_Bridge.ini at {{.Pins.MMDVMBridge}}. DMR only; every other mode is off.
+[General]
+Callsign={{.C.Identity.Callsign}}
+Id={{.C.Identity.RadioID}}
+Timeout=180
+Duplex=0
+
+[Info]
+RXFrequency=0
+TXFrequency=0
+Power=1
+Latitude=0.0
+Longitude=0.0
+Height=0
+Location={{.C.Identity.Location}}
+Description={{.C.Identity.Description}}
+URL=
+
+[Log]
+DisplayLevel=0
+FileLevel=2
+FilePath=/var/log/mmdvm
+FileRoot=MMDVM_Bridge
+
+[DMR Id Lookup]
+File=/var/lib/mmdvm/DMRIds.dat
+Time=24
+
+[NXDN Id Lookup]
+File=/var/lib/mmdvm/NXDN.csv
+Time=24
+
+[Modem]
+Port=/dev/null
+RSSIMappingFile=/dev/null
+Trace=0
+Debug=0
+
+[D-Star]
+Enable=0
+Module=B
+
+[DMR]
+Enable=1
+ColorCode={{.C.Talkgroup.ColorCode}}
+EmbeddedLCOnly=1
+DumpTAData=0
+
+[System Fusion]
+Enable=0
+
+[P25]
+Enable=0
+NAC=293
+
+[NXDN]
+Enable=0
+RAN=1
+Id=12345
+
+[D-Star Network]
+Enable=0
+GatewayAddress=127.0.0.1
+GatewayPort=20010
+LocalPort=20011
+Debug=0
+
+[DMR Network]
+Enable=1
+Address={{.C.Server.Address}}
+Port={{.C.Server.Port}}
+Jitter={{.C.Server.Jitter}}
+Local={{.C.Server.LocalPort}}
+Password={{.Secret}}
+Slot1={{if eq .C.Talkgroup.Slot 1}}1{{else}}0{{end}}
+Slot2={{if eq .C.Talkgroup.Slot 2}}1{{else}}0{{end}}
+Debug=0
+
+[System Fusion Network]
+Enable=0
+LocalAddress=0
+LocalPort=3200
+GatewayAddress=127.0.0.1
+GatewayPort=4200
+Debug=0
+
+[P25 Network]
+Enable=0
+GatewayAddress=127.0.0.1
+GatewayPort=42020
+LocalPort=32010
+Debug=0
+
+[NXDN Network]
+Enable=0
+Debug=0
+LocalPort=14021
+GatewayAddress=127.0.0.1
+GatewayPort=14020

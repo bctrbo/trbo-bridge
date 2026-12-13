@@ -1,0 +1,28 @@
+; {{.Header}}
+; The bridge's private ASL node. ASL3's rpt.conf includes custom/rpt/*.conf, so rpt.conf itself is
+; never edited. Needs chan_usrp loaded (modules.conf) and a full Asterisk restart after changes.
+
+[nodes](+)
+{{.C.ASL.PrivateNode}} = radio@127.0.0.1/{{.C.ASL.PrivateNode}},NONE
+
+; Own functions stanza: codes must not be prefixes of each other ("1" would swallow "13...").
+[trbo-bridge-functions]
+811 = ilink,11                  ; disconnect a permanent link
+813 = ilink,13                  ; permanently connect a link, transceive
+
+[{{.C.ASL.PrivateNode}}](node-main)
+rxchannel = USRP/127.0.0.1:{{.Ports.USRPToASL}}:{{.Ports.USRPFromASL}}
+duplex = 0
+functions = trbo-bridge-functions
+startup_macro = *813{{.C.ASL.RadioNode}}
+idrecording =
+idtalkover =
+idtime = 0
+politeid = 0
+hangtime = 0
+althangtime = 0
+holdofftelem = 1
+telemdefault = 0
+linktolink = yes
+nounkeyct = 1
+totime = 600000

@@ -1,0 +1,15 @@
+# {{.Header}}
+[Unit]
+Description=trbo-bridge: md380-emu AMBE+2 software vocoder
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/md380-emu
+ExecStart=/opt/md380-emu/qemu-arm-static /opt/md380-emu/md380-emu -S {{.Ports.Emulator}}
+Restart=always
+RestartSec=3
+StandardOutput=null
+
+[Install]
+WantedBy=multi-user.target

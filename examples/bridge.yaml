@@ -1,0 +1,39 @@
+# trbo-bridge configuration: the only source of truth.
+# Edit with `trbo-bridge set key=value` or by hand, then run `trbo-bridge apply`.
+# Rendered files (Analog_Bridge.ini, MMDVM_Bridge.ini, ...) are output only: never edit them.
+schema: 1
+
+identity:
+  callsign: VE7CNC
+  radio_id: 13027998         # the ID registered on radioid.net and with the server (BC-TRBO: Trestle
+                             # "Radio ID"). The bridge logs in with it and analog calls show it as source.
+  # source_id: 3027000       # only if radio_id is a 9-digit ID+SSID: DMR source IDs max out at 16777215
+  location: "Mt Example, BC"
+  description: "WARA 6m bridge"
+
+server:                       # MMDVM_Bridge [DMR Network]
+  address: ng1.bctrbo.net
+  port: 56001
+  password_file: /etc/trbo-bridge/server.secret   # mode 0600; the password never goes in this file
+  local_port: 62032
+  jitter: 360
+
+talkgroup:
+  tg: 8772                   # Analog_Bridge txTg: the real network TG. The server must lock this
+                             # peer to the same TG and slot: the bridge relays whatever it is sent
+  slot: 2                    # 1 or 2
+  color_code: 1
+  min_tx_ms: 2500            # hang time; applied by restarting Analog_Bridge
+
+audio:
+  to_dmr: { mode: AUDIO_USE_GAIN, gain: 1.4 }                         # AUDIO_UNITY | AUDIO_USE_GAIN | AUDIO_BPF
+  to_analog: { mode: AUDIO_USE_GAIN, gain: 3.0, agc: [-20, 10, 100] }  # AUDIO_UNITY | AUDIO_USE_GAIN | AUDIO_USE_AGC
+                                                                       # (UNITY ignores gain)
+
+asl:
+  radio_node: 1999           # the trustee's own ASL radio node (never changed by trbo-bridge)
+  private_node: 1998         # the bridge's private node; must not already exist in rpt.conf
+
+vocoder:
+  type: emulator             # emulator | dv3000
+  dv3000: { device: /dev/ttyUSB0, baud: 460800 }

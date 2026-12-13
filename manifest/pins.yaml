@@ -1,0 +1,36 @@
+# Pinned third-party components. Never commit the binaries themselves: they are
+# fetched at install time from their publisher and checked against these hashes.
+dvswitch:
+  analog_bridge:
+    repo: DVSwitch/Analog_Bridge
+    commit: dbc4c58f56a70b2da43861efd2393fa415e38c53
+  mmdvm_bridge:
+    repo: DVSwitch/MMDVM_Bridge
+    commit: 285e51e98dca637eab296a8fe00879e39381f678
+  url: https://raw.githubusercontent.com/{repo}/{commit}/{path}
+
+files:
+  - { repo: analog_bridge, path: opt/Analog_Bridge/Analog_Bridge.amd64,  arch: amd64, install: /opt/Analog_Bridge/Analog_Bridge, sha256: f632733ed688b43e5f5c14c4371af1fa622cde836960e431d76e9d872c576fc9 }
+  - { repo: analog_bridge, path: opt/Analog_Bridge/Analog_Bridge.arm64,  arch: arm64, install: /opt/Analog_Bridge/Analog_Bridge, sha256: 6470bcd333f39017563ce17e64b1dc8174405d15f5300c7cff806ef908eadfae }
+  - { repo: mmdvm_bridge,  path: opt/MMDVM_Bridge/MMDVM_Bridge.amd64,    arch: amd64, install: /opt/MMDVM_Bridge/MMDVM_Bridge,   sha256: afc4c7f30ac3376afb195b71facfab102fcda5c7b3d0b5e03e42cfad69e7b380 }
+  - { repo: mmdvm_bridge,  path: opt/MMDVM_Bridge/MMDVM_Bridge.arm64,    arch: arm64, install: /opt/MMDVM_Bridge/MMDVM_Bridge,   sha256: b45741293a45880dccb7e960304b99a7ccbad176b30960c96be2c467a38ac9f3 }
+  - { repo: mmdvm_bridge,  path: opt/MMDVM_Bridge/RemoteCommand.amd64,   arch: amd64, install: /opt/MMDVM_Bridge/RemoteCommand,  sha256: a13a0fcf7b20482c4269d3c519706b071138b2491639441b2bb253f3e63b9648 }
+  - { repo: mmdvm_bridge,  path: opt/MMDVM_Bridge/RemoteCommand.arm64,   arch: arm64, install: /opt/MMDVM_Bridge/RemoteCommand,  sha256: 922617dd93380c81b17d8b712b2efa42b89ffd36ef956537f8dc94ed4889af71 }
+
+# md380-emu: DVSwitch apt pool, bookworm (the trixie dist is empty). Unpacked with dpkg-deb -x, never
+# installed through apt. The deb bundles its own static qemu-arm-static.
+md380_emu:
+  base: http://dvswitch.org/DVSwitch_Repository/
+  debs:
+    - arch: amd64
+      version: 20240812-20
+      path: pool/hamradio/m/md380-emu/md380-emu_20240812-20_amd64.deb
+      sha256: b46f3080799de924f6b5d3871fd917c425509e209e53a4098bc40c15d01f0259
+      contents:
+        opt/md380-emu/md380-emu: d29dd0cdb88f4023bc56f71ab5f3a7e709cfbc323d5022d19888a70df8183dc3
+        opt/md380-emu/qemu-arm-static: 909501aef3a3a61b9ad403dd9062e0aebf8f23e763191f814e1d1c73a1c64b44
+    - arch: arm64
+      version: 20240812-21
+      path: pool/hamradio/m/md380-emu/md380-emu_20240812-21_arm64.deb
+      sha256: 3a3448cb5ce58e84c0388ca5a056beab91dd5a0d6d952746388e5eba163b064f
+      contents: {}   # inspect in M2b

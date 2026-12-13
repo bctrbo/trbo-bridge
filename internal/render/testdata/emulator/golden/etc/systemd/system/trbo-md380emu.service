@@ -1,0 +1,15 @@
+# managed by trbo-bridge: do not edit. Change /etc/trbo-bridge/bridge.yaml and run `trbo-bridge apply`.
+[Unit]
+Description=trbo-bridge: md380-emu AMBE+2 software vocoder
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/md380-emu
+ExecStart=/opt/md380-emu/qemu-arm-static /opt/md380-emu/md380-emu -S 2470
+Restart=always
+RestartSec=3
+StandardOutput=null
+
+[Install]
+WantedBy=multi-user.target

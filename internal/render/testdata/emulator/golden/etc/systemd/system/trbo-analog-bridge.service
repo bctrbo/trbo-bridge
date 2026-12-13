@@ -1,0 +1,19 @@
+# managed by trbo-bridge: do not edit. Change /etc/trbo-bridge/bridge.yaml and run `trbo-bridge apply`.
+[Unit]
+Description=trbo-bridge: Analog_Bridge (ASL USRP <-> DMR AMBE)
+After=trbo-md380emu.service trbo-mmdvm-bridge.service
+Requires=trbo-md380emu.service trbo-mmdvm-bridge.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/Analog_Bridge
+Environment=AnalogBridgeLogDir=/var/log/dvswitch
+ExecStart=/opt/Analog_Bridge/Analog_Bridge /opt/Analog_Bridge/Analog_Bridge.ini
+Restart=on-failure
+RestartSec=3
+# 254: repeaterID equals gatewayDmrId. 253: INI parse error. 252: DV3000 missing, no fallback.
+RestartPreventExitStatus=252 253 254
+StandardOutput=null
+
+[Install]
+WantedBy=multi-user.target

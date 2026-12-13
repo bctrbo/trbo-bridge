@@ -1,0 +1,12 @@
+# {{.Header}}
+# DVSwitch binaries and md380-emu bind 0.0.0.0 with no option to change it (M0). Drop anything
+# not from loopback to the bridge's internal ports. 62032 (HBP replies from the server) stays open.
+table inet trbo_bridge
+delete table inet trbo_bridge
+table inet trbo_bridge {
+	chain input {
+		type filter hook input priority -10; policy accept;
+		iifname "lo" accept
+		udp dport { {{.Ports.Emulator}}, {{.Ports.TLVFromMMDVM}}, {{.Ports.TLVToMMDVM}}, {{.Ports.USRPFromASL}}, {{.Ports.USRPToASL}} } drop
+	}
+}

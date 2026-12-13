@@ -1,0 +1,4 @@
+/dist/
+/trbo-bridge
+*.secret
+*.tgz
