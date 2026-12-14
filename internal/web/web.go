@@ -118,12 +118,16 @@ func originOK(r *http.Request) bool {
 	return strings.EqualFold(host, publicHost(r)) && strings.HasPrefix(o, "https://")
 }
 
+// aslTimeout bounds a question to asl-web-ui. It starts on demand from its
+// socket, and its first answer after a start took about 8 s on a Pi 3B+.
+const aslTimeout = 15 * time.Second
+
 // NewLookup asks asl-web-ui's public session endpoint, over its socket,
 // about the browser's session cookie. Note: asl-web-ui counts this as
 // activity on the session, like any of its own requests.
 func NewLookup(socket string) func(ctx context.Context, r *http.Request) (*Session, error) {
 	client := &http.Client{
-		Timeout: 3 * time.Second,
+		Timeout: aslTimeout,
 		Transport: &http.Transport{DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
 			return (&net.Dialer{}).DialContext(ctx, "unix", socket)
 		}},
@@ -184,7 +188,7 @@ func ParseSession(status int, body io.Reader) (*Session, error) {
 // it must answer {"user": null}. Anything else means asl-web-ui is down or
 // has changed, and the page refuses everyone.
 func CheckASL(ctx context.Context, socket string) error {
-	client := &http.Client{Timeout: 3 * time.Second, Transport: &http.Transport{
+	client := &http.Client{Timeout: aslTimeout, Transport: &http.Transport{
 		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
 			return (&net.Dialer{}).DialContext(ctx, "unix", socket)
 		}}}

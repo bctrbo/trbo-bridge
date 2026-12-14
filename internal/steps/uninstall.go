@@ -74,7 +74,7 @@ func Uninstall(e *Env, purge bool) ([]Result, error) {
 
 	_, _ = e.run("systemctl", "daemon-reload")
 	if webWasOn {
-		if _, err := e.run("systemctl", "reload", "apache2"); err != nil {
+		if err := e.reloadApache(); err != nil {
 			add("apache", "failed", err.Error())
 		} else {
 			add("apache", "applied", "web page removed from Apache")

@@ -370,6 +370,9 @@ func (p *Probe) Doctor(secretErr error) []Check {
 		needRoot("web page")
 	case !p.Sys.Exists(render.ApacheEnabled):
 		add("web page", "fail", "not enabled in Apache", "`sudo trbo-bridge apply`")
+	case p.unit("apache2").Active != "active":
+		add("web page", "fail", "Apache is not running: the page, asl-web-ui and allmon3 are all down",
+			"sudo systemctl restart apache2; journalctl -u apache2 says why it stopped (an Apache upgrade without a restart can do it)")
 	case !p.Sys.Exists(render.WebSocket):
 		add("web page", "fail", "trbo-bridge serve is not listening on "+render.WebSocket, "journalctl -u "+render.SvcWeb)
 	default:

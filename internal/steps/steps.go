@@ -6,6 +6,7 @@ package steps
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/ve7ka/trbo-bridge/internal/config"
@@ -148,4 +149,28 @@ func ApplySteps() []Step {
 // rendered returns the files for the current config.
 func (e *Env) rendered() ([]render.File, error) {
 	return render.Render(e.Cfg, e.Secret, e.Pins)
+}
+
+// reloadApache reloads Apache gracefully, so asl-web-ui and allmon3 keep
+// running. If the reload stops it, it restarts Apache once. Seen on a Pi
+// after an apt upgrade of Apache without a restart: the old server process
+// loaded the new mod_headers.so on reload and exited. The config itself had
+// passed apache2ctl configtest.
+func (e *Env) reloadApache() error {
+	if out, err := e.run("systemctl", "reload", "apache2"); err != nil {
+		return fmt.Errorf("systemctl reload apache2: %v: %s", err, strings.TrimSpace(out))
+	}
+	wait := 2 * time.Second // the failed reload exits within a second
+	if e.Settle > 0 && e.Settle < wait {
+		wait = e.Settle // tests
+	}
+	time.Sleep(wait)
+	if out, _ := e.run("systemctl", "is-active", "apache2"); strings.TrimSpace(out) == "active" {
+		return nil
+	}
+	e.logf("apache2 stopped on reload (was Apache upgraded without a restart?); restarting it")
+	if out, err := e.run("systemctl", "restart", "apache2"); err != nil {
+		return fmt.Errorf("Apache stopped on reload and did not restart: %v: %s (journalctl -u apache2)", err, strings.TrimSpace(out))
+	}
+	return nil
 }

@@ -611,7 +611,7 @@ func Services() Step {
 					return fmt.Errorf("Apache config test failed, not reloading: %s", strings.TrimSpace(out))
 				}
 				e.logf("reloading apache2 (web page config changed)")
-				if _, err := e.run("systemctl", "reload", "apache2"); err != nil {
+				if err := e.reloadApache(); err != nil {
 					return err
 				}
 			}

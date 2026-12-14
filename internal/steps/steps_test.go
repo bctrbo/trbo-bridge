@@ -39,6 +39,9 @@ type fakeBox struct {
 	keyed     bool
 	missing   map[string]bool // packages not installed
 	noApache  bool
+	// apacheDies: Apache exits on the next reload (an upgraded but
+	// not restarted Apache) until it is restarted.
+	apacheDies, apacheDown bool
 }
 
 func (f *fakeBox) Run(_ context.Context, name string, args ...string) (string, error) {
@@ -56,8 +59,14 @@ func (f *fakeBox) Run(_ context.Context, name string, args ...string) (string, e
 		return "install ok installed", nil
 	case cmd == "systemctl is-active asterisk":
 		return "active\n", nil
+	case cmd == "systemctl reload apache2":
+		if f.apacheDies {
+			f.apacheDown, f.apacheDies = true, false
+		}
+	case cmd == "systemctl restart apache2":
+		f.apacheDown = false
 	case cmd == "systemctl is-active apache2":
-		if f.noApache {
+		if f.noApache || f.apacheDown {
 			return "inactive\n", fmt.Errorf("exit 3")
 		}
 		return "active\n", nil
@@ -413,5 +422,20 @@ func TestLoginState(t *testing.T) {
 	e.RestartedMMDVM = false
 	if got := e.loginState(); got != logs.LoggedIn {
 		t.Errorf("got %s, want logged in", got)
+	}
+}
+
+// An Apache upgraded by apt but not restarted exits on a graceful reload
+// (seen on the Pi: the old process loads the new mod_headers.so). Install
+// restarts it once and goes on.
+func TestInstallRestartsApacheStoppedByReload(t *testing.T) {
+	h := newHarness(t)
+	h.box.apacheDies = true
+	e := h.env()
+	if res, err := Run(e, InstallSteps()); err != nil {
+		t.Fatalf("install: %v\n%+v", err, res)
+	}
+	if h.box.apacheDown || h.box.count("systemctl restart apache2") != 1 {
+		t.Errorf("Apache not restarted after it stopped on reload: down=%v calls=%v", h.box.apacheDown, h.box.calls)
 	}
 }
