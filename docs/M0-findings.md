@@ -392,3 +392,25 @@ within 1 ppm.
   - The signal at the Airspy was about 15 dB weaker after the reprogramming (−25 to −32 dBFS), so readings
     above 700 are noisy.
 - Changed lines in `[1999]`: `rxmixerset=365`, `txmixaset=650`. Backup: `/etc/asterisk/simpleusb.conf.pre-cal-20261213`.
+
+### DMR → analog level (usrpAudio / usrpGain), 2026-12-13
+
+Measured on real TG 8772 calls in two ways:
+- **At the URIx:** `susb tune menu-support Z`, the transmit peak and clip count. −13.2 dBFS = 3 kHz.
+- **On air:** the Airspy's voice band (300–3000 Hz) deviation. Measure only that band: the noise above 3 kHz sets
+  any wider "peak". The noise check is the 4–7.5 kHz rms, 0.35 kHz on these captures.
+
+Two of the owner's radios differ by **6–7 dB** at the same gain. 3027004, an XPR7550E, is the quiet one; BC-TRBO's
+call watch also shows it at −35 to −37 LUFS.
+
+- **×3.0 (the M0 default):** 3027083 URIx peaks −8.6 to −12 dBFS, one at −2.2. It drives the radio's limiter
+  on nearly every syllable.
+- **`AUDIO_USE_AGC`:** pins URIx peaks near −5 dBFS whatever the threshold (−20 or −30) or the gain (3.0 or 1.0).
+  On air 3.8 / 3.55 / 3.38 kHz (99.9 / 99.5 / 99 %), so the radio's limiter clamps continuously and it sounds
+  "blown out". It does even out the two radios, but at a level about 8 dB too hot. **Not usable with a
+  calibrated Tx A.**
+- **×1.6, fixed gain (saved):**
+  - 3027083: on air 3.08 / 2.37 / 2.05 kHz, URIx median −11.7 dBFS. Clean.
+  - 3027004: 1.50 / 1.12 / 0.95 kHz, URIx −19.3 dBFS. Quiet at its source: fix its mic gain, not the bridge.
+- The page's audio tab showed values from when it was opened. "Save audio" then wrote a stale gain (3) over a
+  live 2.0 set from the CLI. The page needs to follow the running values.
