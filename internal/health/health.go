@@ -169,10 +169,13 @@ func (p *Probe) GetStatus() Status {
 			abStart = u.Since
 		}
 	}
-	text := logs.ReadMMDVM(os.DirFS(p.Sys.P(logs.MMDVMDir)))
+	dir := os.DirFS(p.Sys.P(logs.MMDVMDir))
+	text := logs.ReadMMDVM(dir)
 	// The login verdict resets at MMDVM_Bridge's own "is starting" line; calls
 	// from before a restart are still worth showing.
 	sum := logs.ParseMMDVM(text, time.Time{})
+	recent := logs.ParseMMDVM(logs.RecentMMDVM(dir), time.Time{})
+	sum.LastIn, sum.LastOut = recent.LastIn, recent.LastOut
 	s.Calls = sum
 	s.Server = ServerState{Address: p.Cfg.Server.Address, Port: p.Cfg.Server.Port, Login: sum.Login, Since: sum.LoginAt}
 	s.Vocoder = VocoderState{Type: p.Cfg.Vocoder.Type}

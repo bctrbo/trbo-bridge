@@ -68,11 +68,11 @@ function needLogin(msg) {
   csrf = "";
   document.body.classList.add("signed-out");
   $("user").textContent = "";
-  const a = el("a", { href: "/asl-web-ui/" }, "Log in to asl-web-ui");
+  const a = el("a", { href: "/asl-web-ui/" }, "Open asl-web-ui");
   const r = el("button", { class: "small" }, "Reload");
   r.addEventListener("click", () => location.reload());
   banner(msg + " ", "warn", a);
-  $("banner").append(" then ", r);
+  $("banner").append(", log in there, then ", r, " this page.");
 }
 
 function errText(e) {
@@ -110,11 +110,14 @@ function showTab(name) {
     b.setAttribute("aria-selected", b.dataset.tab === name ? "true" : "false");
   }
   for (const s of document.querySelectorAll("section.tab")) s.hidden = s.id !== name;
+  history.replaceState(null, "", name === "status" ? location.pathname : "#" + name);
   if (name === "status") refresh();
   if (name === "audio") fillAudio();
   if (name === "settings") fillSettings();
-  if (name === "logs") loadLog();
+  if (name === "logs") { loadLog(); if (!doctorRan) runDoctor($("doctor-run")); }
 }
+
+let doctorRan = false;
 
 // ---------------------------------------------------------------- status
 
@@ -397,6 +400,7 @@ async function loadLog() {
 }
 
 async function runDoctor(btn) {
+  doctorRan = true;
   await busy(btn, async () => {
     const ul = $("doctor");
     ul.replaceChildren(el("li", { class: "muted" }, "Checking…"));
@@ -476,7 +480,8 @@ async function start() {
     for (const m of c.to_dmr) $("a-dmr-mode").append(el("option", { value: m }, m.replace("AUDIO_", "")));
     for (const m of c.to_analog) $("a-an-mode").append(el("option", { value: m }, m.replace("AUDIO_", "")));
     for (const n of c.logs) $("log-name").append(el("option", { value: n }, n));
-    await refresh();
+    const tab = location.hash.slice(1);
+    if (["audio", "settings", "logs"].includes(tab)) showTab(tab); else await refresh();
     startPolling();
   } catch (e) {
     if (e.status !== 401) banner(errText(e), "bad");

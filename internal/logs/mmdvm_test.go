@@ -85,6 +85,12 @@ func TestReadMMDVMAcrossDays(t *testing.T) {
 	if s.Login != LoggedIn || s.LastIn == nil || s.LastIn.TG != 8772 {
 		t.Errorf("%+v", s)
 	}
+	// Calls from before the last start still count (newest two files).
+	fsys["MMDVM_Bridge-2026-12-13.log"].Data = append([]byte("M: 2026-12-13 21:00:00.000 DMR, Begin TX: src=13027998 rpt=13027999 dst=8772 slot=2 cc=1\n"),
+		fsys["MMDVM_Bridge-2026-12-13.log"].Data...)
+	if r := ParseMMDVM(RecentMMDVM(fsys), time.Time{}); r.LastOut == nil || r.LastIn == nil {
+		t.Errorf("recent calls: %+v", r)
+	}
 	if got := NewestMMDVM(fsys); got != MMDVMDir+"/MMDVM_Bridge-2026-12-14.log" {
 		t.Errorf("newest %s", got)
 	}

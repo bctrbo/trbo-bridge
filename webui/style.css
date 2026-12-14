@@ -77,3 +77,6 @@ pre { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; 
 
 /* Signed out: only the header and the login banner. */
 body.signed-out nav, body.signed-out main { display: none; }
+.checks .dot { margin-right: 8px; }
+fieldset:disabled { opacity: .45; }
+.grid + .card { margin-top: 16px; }

@@ -44,6 +44,22 @@ func ReadMMDVM(fsys fs.FS) string {
 	return strings.Join(parts, "")
 }
 
+// RecentMMDVM is the newest two MMDVM_Bridge log files, for the last calls:
+// they are worth showing even from before a restart, and across midnight UTC.
+func RecentMMDVM(fsys fs.FS) string {
+	names, _ := fs.Glob(fsys, "MMDVM_Bridge-*.log")
+	sort.Strings(names)
+	if len(names) > 2 {
+		names = names[len(names)-2:]
+	}
+	var b strings.Builder
+	for _, n := range names {
+		data, _ := fs.ReadFile(fsys, n)
+		b.Write(data)
+	}
+	return b.String()
+}
+
 // NewestMMDVM is the newest MMDVM_Bridge log file name in fsys, or "".
 func NewestMMDVM(fsys fs.FS) string {
 	names, _ := fs.Glob(fsys, "MMDVM_Bridge-*.log")
