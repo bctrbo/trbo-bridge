@@ -112,7 +112,7 @@ function showTab(name) {
   for (const s of document.querySelectorAll("section.tab")) s.hidden = s.id !== name;
   history.replaceState(null, "", name === "status" ? location.pathname : "#" + name);
   if (name === "status") refresh();
-  if (name === "audio") fillAudio();
+  if (name === "audio") { fillAudio(); refresh(); }
   if (name === "settings") fillSettings();
   if (name === "logs") { loadLog(); if (!doctorRan) runDoctor($("doctor-run")); }
 }
@@ -163,6 +163,7 @@ function renderStatus(s) {
     for (const k of keys) un.append(el("li", null, k + ": running " + live.unsaved[k][0] + ", saved " + live.unsaved[k][1]));
     $("st-keep").hidden = keys.length === 0;
     if (live.stale) un.append(el("li", null, "Analog_Bridge status file is stale: run checks"));
+    syncAudio();
     for (const b of document.querySelectorAll("#mute button")) {
       b.setAttribute("aria-pressed", b.dataset.mute === live.mute ? "true" : "false");
     }
@@ -187,7 +188,7 @@ function renderStatus(s) {
 }
 
 async function refresh() {
-  if ($("status").hidden || paused) return;
+  if (($("status").hidden && $("audio").hidden) || paused) return;
   try {
     renderStatus(await api("status"));
     if (!$("banner").classList.contains("bad")) banner("");
@@ -268,11 +269,29 @@ function fillAudio() {
 
 function changes(obj) { return Object.entries(obj).map(([key, value]) => ({ key, value })); }
 
+// The audio controls follow what is running, so a change made elsewhere (the CLI, another browser) shows here
+// and "Save audio" can't write stale values. They hold still while the operator is adjusting them.
+let audioTouched = 0;
+function syncAudio() {
+  if ($("audio").hidden || !live) return;
+  if (audioTimer || Date.now() - audioTouched < 3000) return;
+  const typing = (id) => document.activeElement === $(id);
+  const put = (id, v) => { if (!typing(id) && String($(id).value) !== String(v)) $(id).value = v; };
+  put("a-dmr-mode", live.to_dmr.shape);
+  put("a-dmr-gain", Number(live.to_dmr.gain));
+  put("a-an-mode", live.to_analog.shape);
+  put("a-an-gain", Number(live.to_analog.gain));
+  put("a-tg", live.tg);
+  showGains(); // AGC values aren't reported by Analog_Bridge, so those fields keep what was set or saved
+}
+
 let audioTimer = null;
 function audioChanged(key) {
+  audioTouched = Date.now();
   showGains();
   clearTimeout(audioTimer);
   audioTimer = setTimeout(async () => {
+    audioTimer = null;
     const v = audioValues();
     const send = { [key]: v[key] };
     if (key === "audio.to_analog.mode" && v[key] === "AUDIO_USE_AGC") send["audio.to_analog.agc"] = v["audio.to_analog.agc"];
@@ -293,8 +312,9 @@ async function saveAudio(btn) {
 
 async function revertAudio(btn) {
   await busy(btn, async () => {
-    setAudioControls(cfg.audio);
     try {
+      cfg = (await api("config")).config; // the saved values now, not when the page loaded
+      setAudioControls(cfg.audio);
       await api("set", { changes: changes(audioValues()), live: true, save: false });
       banner("Back to the saved audio settings.", "ok");
     } catch (e) { banner(errText(e), "bad"); }
@@ -452,6 +472,7 @@ function wire() {
   for (const i of [0, 1, 2]) $("a-agc-" + i).addEventListener("change", () => audioChanged("audio.to_analog.agc"));
   $("a-save").addEventListener("click", (ev) => saveAudio(ev.target));
   $("a-revert").addEventListener("click", (ev) => revertAudio(ev.target));
+  $("a-tg").addEventListener("input", () => { audioTouched = Date.now(); });
   $("a-tg-live").addEventListener("click", (ev) => sendTG(ev.target, false));
   $("a-tg-save").addEventListener("click", (ev) => sendTG(ev.target, true));
 

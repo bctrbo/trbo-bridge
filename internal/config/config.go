@@ -95,9 +95,12 @@ func Defaults() Config {
 		},
 		Talkgroup: Talkgroup{Slot: 2, ColorCode: 1, MinTxMS: 2500},
 		Audio: Audio{
-			// Verified by ear on BC-TRBO in M0. DVSwitch's AUDIO_UNITY was barely audible DMR→RF.
+			// To DMR: by ear on BC-TRBO in M0 (DVSwitch's AUDIO_UNITY was barely audible).
+			// To analog: measured in M0 on a radio node calibrated to ASL's standard (a 1 kHz test tone at
+			// 3 kHz deviation): 1.6 brings DMR speech peaks to about 3 kHz without driving the radio's limiter.
+			// AUDIO_USE_AGC pins peaks near -5 dBFS whatever its settings, too hot for a calibrated node.
 			ToDMR:    AudioPath{Mode: "AUDIO_USE_GAIN", Gain: 1.4},
-			ToAnalog: AudioPath{Mode: "AUDIO_USE_GAIN", Gain: 3.0, AGC: []int{-20, 10, 100}},
+			ToAnalog: AudioPath{Mode: "AUDIO_USE_GAIN", Gain: 1.6, AGC: []int{-20, 10, 100}},
 		},
 		ASL:     ASL{PrivateNode: 1998},
 		Vocoder: Vocoder{Type: "emulator", DV3000: DV3000{Device: "/dev/ttyUSB0", Baud: 460800}},

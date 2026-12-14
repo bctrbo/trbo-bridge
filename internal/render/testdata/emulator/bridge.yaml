@@ -27,7 +27,7 @@ talkgroup:
 
 audio:
   to_dmr: { mode: AUDIO_USE_GAIN, gain: 1.4 }                         # AUDIO_UNITY | AUDIO_USE_GAIN | AUDIO_BPF
-  to_analog: { mode: AUDIO_USE_GAIN, gain: 3.0, agc: [-20, 10, 100] }  # AUDIO_UNITY | AUDIO_USE_GAIN | AUDIO_USE_AGC
+  to_analog: { mode: AUDIO_USE_GAIN, gain: 1.6, agc: [-20, 10, 100] }  # AUDIO_UNITY | AUDIO_USE_GAIN | AUDIO_USE_AGC
                                                                        # (UNITY ignores gain)
 
 asl:

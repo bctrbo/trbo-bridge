@@ -26,8 +26,8 @@ Built for BC-TRBO, and usable with any HBP/MMDVM server.
 
 - Debian 13 (trixie) or newer, ASL3, and asl-web-ui (part of the standard `apt install asl3 asl-web-ui`).
 - amd64. Raspberry Pi (arm64) support is not yet validated.
-- A working radio node, and the bridge's registration with your DMR network: radio ID, server, port, password,
-  talkgroup and slot.
+- A working radio node with calibrated audio levels (`simpleusb.conf` or `usbradio.conf`), and the bridge's
+  registration with your DMR network: radio ID, server, port, password, talkgroup and slot.
 
 ## Quick start
 

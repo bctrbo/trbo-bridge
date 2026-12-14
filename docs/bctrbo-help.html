@@ -69,7 +69,7 @@ footer{font-size:14px;color:var(--soft)}
         Trestle, run one installer on your node, then manage it from a page inside asl-web-ui.</p>
       <ul class="need">
         <li>An ASL3 node on <strong>Debian 13</strong> (trixie) with <strong>asl-web-ui</strong></li>
-        <li>A radio node that already works on its own</li>
+        <li>A radio node that already works on its own, with calibrated audio levels</li>
         <li>A 64-bit PC (amd64); Raspberry Pi support is coming</li>
         <li>The bridge's registration in <strong>Trestle</strong></li>
       </ul>
@@ -100,6 +100,11 @@ footer{font-size:14px;color:var(--soft)}
         asl-web-ui is only published for Debian 13. ASL documents how to upgrade a node.</li>
       <li><strong>Your radio node keeps its settings.</strong> trbo-bridge adds its own private node and links it to
         yours. It never edits your radio node's configuration.</li>
+      <li><strong>Calibrate your radio node's audio first.</strong> Set its transmit and receive levels, and the
+        settings that go with them, in <code>simpleusb.conf</code> or <code>usbradio.conf</code>. Those include
+        pre- and de-emphasis, CTCSS and carrier detection, which have to match the radio's audio connection.
+        ASL's tune menus (<code>simpleusb-tune-menu</code>, <code>radio-tune-menu</code>) do this. The bridge's
+        audio defaults assume a calibrated node.</li>
       <li><strong>Internet access during install.</strong> The installer downloads the DVSwitch programs and the
         md380-emu vocoder, pinned to exact versions and checked against known hashes.</li>
       <li><strong>Calls show the bridge's radio ID.</strong> Nobody on the analog side has a DMR ID, so calls from
@@ -197,7 +202,8 @@ sudo ./trbo-bridge install</code></pre></div>
           <ul class="tight">
             <li><strong>Analog → DMR</strong>: how your users sound on BC-TRBO.</li>
             <li><strong>DMR → analog</strong>: how BC-TRBO sounds on your radio.</li>
-            <li>The defaults (1.40 and 3.00) were set by ear on BC-TRBO.</li>
+            <li>The defaults (1.40 to DMR, 1.60 to analog) suit a calibrated radio node. A quiet DMR talker
+              usually needs their own radio's mic gain raised, not this one.</li>
             <li><strong>Save audio</strong> keeps the levels; <strong>Back to saved</strong> undoes. Unsaved changes are lost on restart.</li>
           </ul>
         </div>

@@ -26,6 +26,11 @@ It runs on the same computer as your ASL3 node. You manage it from a page inside
   Debian 13. ASL documents how to upgrade a node.
 - **A working radio node.** Your repeater or simplex node must already work on its own. trbo-bridge links to it
   and **never changes its settings**.
+- **Calibrated audio levels on that node.** Set its transmit and receive levels, and the settings that go with
+  them, in `simpleusb.conf` or `usbradio.conf` before you install. Those settings include pre- and de-emphasis,
+  CTCSS and carrier detection, which have to match the radio's audio connection. ASL's tune menus
+  (`simpleusb-tune-menu`, `radio-tune-menu`) do this. The bridge's audio defaults assume a calibrated node. On an
+  uncalibrated node, adjusting the bridge only covers up the problem.
 - **A 64-bit PC (amd64).** Raspberry Pi (arm64) support is coming but not yet validated.
 - **Internet access during install.** trbo-bridge downloads the DVSwitch programs and the md380-emu vocoder, pinned to
   exact versions and checked against known hashes.
@@ -130,7 +135,10 @@ Changes here take effect **immediately**, without a restart, so you can adjust w
   - **Send now**: switch the talkgroup until the next restart.
   - **Send and save**: keep it.
 - **Analog → DMR**: level of your users' audio as heard on DMR.
-- **DMR → analog**: level of DMR audio on your radio. The defaults (1.40 and 3.00) were set by ear on BC-TRBO.
+- **DMR → analog**: level of DMR audio on your radio.
+- The defaults are 1.40 to DMR (set by ear on BC-TRBO) and 1.60 to analog. 1.60 was measured on a calibrated node:
+  it brings DMR speech peaks to about 3 kHz deviation without driving the radio's limiter. Different DMR radios
+  arrive several dB apart, so a quiet talker usually needs their own radio's mic gain raised, not this one.
 - **Save audio** keeps the current levels; **Back to saved** returns to the saved ones. Unsaved changes are lost when
   the bridge restarts.
 

@@ -153,8 +153,9 @@ talkgroup:
   min_tx_ms: 2500            # Analog_Bridge minTxTimeMS (hang)
 audio:
   to_dmr:  { mode: AUDIO_USE_GAIN, gain: 1.4 }       # tlvAudio / tlvGain. AUDIO_UNITY ignores gain
-  to_analog: { mode: AUDIO_USE_GAIN, gain: 3.0, agc: [-20, 10, 100] }  # usrpAudio / usrpGain / usrpAGC
-                             # defaults: the values that sounded right in M0 (DVSwitch's UNITY was barely audible)
+  to_analog: { mode: AUDIO_USE_GAIN, gain: 1.6, agc: [-20, 10, 100] }  # usrpAudio / usrpGain / usrpAGC
+                             # defaults: to_dmr by ear in M0 (DVSwitch's UNITY was barely audible); to_analog
+                             # measured for a radio node calibrated to ASL's 3 kHz test tone (M0 findings)
 asl:
   radio_node: 6xxxxx
   private_node: 1998         # must not already exist in rpt.conf; 1999 is ASL's default node
