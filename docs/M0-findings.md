@@ -380,4 +380,15 @@ within 1 ppm.
   DTMF 770 + 1336 Hz) fit a flat response within 0.3 dB and miss a 6 dB/octave de-emphasis by 4 dB.
   `simpleusb.conf` has `deemphasis = no` (copied from 508662), so audio from this radio reaches ASL without
   de-emphasis. That is the trustee's call, not trbo-bridge's.
+- **Radio reprogrammed (XPR4550 VHF, CPS), 2026-12-13**, and both directions measured again:
+  - Rx Audio Type: Flat Squelch → **Filtered Squelch**. DTMF against 1750 Hz now fits 6 dB/octave
+    de-emphasis within 0.2 dB, and flat misses by 4 dB. At Rx 365, 3 kHz at 1 kHz reads −13.3 dBFS:
+    **365 stays.** ASL's `deemphasis = no` is now correct.
+  - Analog Mic AGC **off**. Front mic gain −6 dB (default). Rear accessory gain −6 → **0 dB**.
+  - At rear −6 dB the response was linear but 3 kHz needed Tx A ≈ 820.
+  - At rear 0 dB: 500 → 1.49, 600 → 2.45, 650 → 2.91, 700 → 3.01, 800–999 → 3.0–3.2 kHz. The ceiling
+    near 3.0–3.2 kHz for a 1 kHz tone is the radio's deviation limiter, not the AGC: it is there with the AGC
+    off too. **Tx A 650 stays** (2.91 kHz, the start of limiting).
+  - The signal at the Airspy was about 15 dB weaker after the reprogramming (−25 to −32 dBFS), so readings
+    above 700 are noisy.
 - Changed lines in `[1999]`: `rxmixerset=365`, `txmixaset=650`. Backup: `/etc/asterisk/simpleusb.conf.pre-cal-20261213`.
