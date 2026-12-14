@@ -367,5 +367,17 @@ within 1 ppm.
 - **Set:** `txmixaset=650` (2.91 kHz, the knee). Only that line changed in `[1999]`.
   - Backup: `/etc/asterisk/simpleusb.conf.pre-cal-20261213`.
   - `susb tune save` was not used: it rewrites every tuning field in the section.
-- **Receive (rxmixerset):** not yet calibrated. It needs a handheld as the reference. The Airspy measures the
-  handheld's deviation while `susb tune rxd` reads the node's level.
+- **Receive (rxmixerset):** calibrated to **365**.
+  - Reference: the DM-32UV (RadioFoundry, keyed over its debug link with a RAM-only transmit limit to 146.415).
+    It sent its 1750 Hz burst while the Airspy measured the deviation and `susb tune menu-support Y` read the
+    URIx's raw capture peak at the same time.
+  - Target: ASL's 3 kHz mark, a peak of 7200 (−13.2 dBFS), the same scale as the transmit test tone. 365 gives
+    −13.6 dBFS for 3 kHz. The hardware steps are about 1 dB apart, and the next step (375) reads −12.7.
+  - Going from 500 to 320 moved the level 5.6 dB.
+  - The HR_C7000 drops CTCSS while it sends a tone (the burst or DTMF). Node 1999's radio was set to carrier
+    squelch for the test; with tone squelch it opens COS but mutes the audio.
+- **Node 1999's radio gives flat receive audio, not de-emphasized.** Two received spectra (1750 Hz alone;
+  DTMF 770 + 1336 Hz) fit a flat response within 0.3 dB and miss a 6 dB/octave de-emphasis by 4 dB.
+  `simpleusb.conf` has `deemphasis = no` (copied from 508662), so audio from this radio reaches ASL without
+  de-emphasis. That is the trustee's call, not trbo-bridge's.
+- Changed lines in `[1999]`: `rxmixerset=365`, `txmixaset=650`. Backup: `/etc/asterisk/simpleusb.conf.pre-cal-20261213`.
