@@ -359,7 +359,7 @@ asl-web-ui, so appliance boxes qualify. It exists for trixie only, hence Debian 
 **Shape:**
 - `/etc/apache2/conf-available/trbo-bridge.conf` is our own file, enabled with `a2enconf` and recorded in
   state.json. `uninstall` disables and removes it. No asl-web-ui or Apache file is edited. It holds:
-  `ProxyPass /asl-web-ui/trbo-bridge/ "unix:/run/trbo-bridge/web.sock|http://localhost/"` and
+  `ProxyPass /asl-web-ui/trbo-bridge/ "unix:/run/trbo-bridge/web.sock|http://trbo-bridge/"` and
   `RequestHeader set X-Forwarded-Proto expr=%{REQUEST_SCHEME}`.
 - `trbo-bridge serve` is a systemd unit plus socket (the socket is `root:www-data` 0660). It serves the
   page's HTML, JS and CSS from the binary, and a JSON API that runs the same code as the CLI commands.
@@ -391,6 +391,10 @@ asl-web-ui, so appliance boxes qualify. It exists for trixie only, hence Debian 
   With no cookie, and with a bogus one, it answered `{"user": null}`.
 - Plain HTTP reached the server too (200), so the HTTPS check above is needed.
 - **Not yet tested:** a real logged-in browser session getting `user` back. This is the first check in M4.
+- **Found when M4 was installed:** the backend URL must not be `http://localhost/`. Apache chooses a proxy
+  worker by the longest URL prefix, and asl-web-ui's backend is `http://localhost/api/`. With `localhost`,
+  every `/asl-web-ui/trbo-bridge/api/…` request reached asl-web-ui's socket instead of ours. Ours is now
+  `http://trbo-bridge/`.
 ---
 
 ## 9. Milestones
@@ -470,6 +474,24 @@ CPU. Then the M2 install and uninstall.
 The pages from §8, on top of M3's JSON. Start by checking that a real asl-web-ui login is accepted, and
 that a logout ends access.
 
+**Status (2026-12-14):** built and installed on the i5.
+- `install` copies the binary to `/usr/local/sbin/trbo-bridge`, adds `trbo-bridge-web.service`, renders
+  and enables `/etc/apache2/conf-available/trbo-bridge.conf`, runs `apache2ctl configtest`, and does a
+  graceful reload. `uninstall` reverses all of it.
+- The auth checks are unit-tested against a fake asl-web-ui on a unix socket.
+- On the box: refusals for no login, a forged cookie, a cross-site POST and plain HTTP; a redirect from
+  HTTP to HTTPS; asl-web-ui's security headers on our page; asl-web-ui and allmon3 unaffected; `doctor`
+  checks the page and asl-web-ui's session endpoint.
+- **Fixed on the box:** MMDVM_Bridge writes one log file per UTC day, so after midnight UTC the login
+  line was in yesterday's file and status said "no reply yet". The log is now read back to the last
+  "is starting".
+- **Confirmed by Geoff in a browser (2026-12-14):** a real asl-web-ui login works, the pages work, live audio
+  works, and logout ends access. After logout the page used to keep showing empty controls; it now hides
+  everything except the login prompt.
+- Uninstall and reinstall on the box with the web page in place: uninstall removed the Apache conf, the
+  unit, the socket and `/usr/local/sbin/trbo-bridge`; asl-web-ui kept working; `modules.conf` was
+  byte-identical to the original backup. The reinstall came up clean and the radio stayed idle.
+
 ### M5 — Release
 
 - GoReleaser: linux/arm64 and linux/amd64, checksums, signing.
@@ -493,7 +515,8 @@ trbo-bridge/
   internal/abctl/           Analog_Bridge UDP remote control + ABInfo reader
   internal/svc/             systemd, asterisk -rx helpers
   templates/                Analog_Bridge.ini, MMDVM_Bridge.ini, DVSwitch.ini, rpt include, units
-  web/                      index.html, app.js, style.css (embedded); served by `trbo-bridge serve`
+  webui/                    index.html, app.js, style.css (embedded); served by `trbo-bridge serve`
+  internal/web/             the page's HTTP server: asl-web-ui session check, JSON API
   manifest/pins.yaml        DVSwitch commits, file paths, sha256s; md380-emu deb
   examples/bridge.yaml
   docs/SPEC.md              this file

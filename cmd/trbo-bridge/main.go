@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -55,7 +56,7 @@ func (a *app) root() *cobra.Command {
 
 	root.AddCommand(a.versionCmd(), a.validateCmd(), a.getCmd(), a.setCmd(), a.renderCmd(),
 		a.installCmd(), a.applyCmd(), a.uninstallCmd(),
-		a.statusCmd(), a.doctorCmd(), a.logsCmd(), a.muteCmd(), a.configureCmd())
+		a.statusCmd(), a.doctorCmd(), a.logsCmd(), a.muteCmd(), a.configureCmd(), a.serveCmd())
 	return root
 }
 
@@ -147,17 +148,23 @@ func (a *app) setCmd() *cobra.Command {
 		Args:  cobra.MinimumNArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
 			if live {
-				kvs := map[string]string{}
-				var keys []string
+				var kvs []config.KV
 				for _, kv := range args {
 					k, v, ok := strings.Cut(kv, "=")
 					if !ok || k == "" {
 						return output.Errorf("usage", "%q is not key=value", kv)
 					}
-					kvs[k] = v
-					keys = append(keys, k)
+					kvs = append(kvs, config.KV{Key: k, Value: v})
 				}
-				return a.setLive(kvs, keys, save)
+				r, err := a.applyLive(context.Background(), kvs, save)
+				if err != nil {
+					return err
+				}
+				msg := "sent " + strings.Join(r.Sent, ", ") + " (not saved: `--save` to keep it)"
+				if r.Saved {
+					msg = "sent " + strings.Join(r.Sent, ", ") + " and saved"
+				}
+				return a.out.Result(r, msg)
 			}
 			if save {
 				return output.Errorf("usage", "--save goes with --live (without --live, set always saves)")

@@ -18,6 +18,7 @@ import (
 	"github.com/ve7ka/trbo-bridge/internal/render"
 	"github.com/ve7ka/trbo-bridge/internal/state"
 	"github.com/ve7ka/trbo-bridge/internal/system"
+	"github.com/ve7ka/trbo-bridge/internal/web"
 )
 
 // Probe holds what the checks read from.
@@ -28,6 +29,8 @@ type Probe struct {
 	Pins fetch.Pins
 	Arch string
 	Root bool // running as root: asterisk -rx, state.json and the secret are readable
+	// CheckASL checks asl-web-ui's login endpoint (web.CheckASL); nil skips it.
+	CheckASL func(ctx context.Context) error
 }
 
 func (p *Probe) run(name string, args ...string) (string, error) {
@@ -166,10 +169,10 @@ func (p *Probe) GetStatus() Status {
 			abStart = u.Since
 		}
 	}
-	text, _ := p.Sys.ReadFile(logs.MMDVMFile(p.Sys.Now()))
+	text := logs.ReadMMDVM(os.DirFS(p.Sys.P(logs.MMDVMDir)))
 	// The login verdict resets at MMDVM_Bridge's own "is starting" line; calls
 	// from before a restart are still worth showing.
-	sum := logs.ParseMMDVM(string(text), time.Time{})
+	sum := logs.ParseMMDVM(text, time.Time{})
 	s.Calls = sum
 	s.Server = ServerState{Address: p.Cfg.Server.Address, Port: p.Cfg.Server.Port, Login: sum.Login, Since: sum.LoginAt}
 	s.Vocoder = VocoderState{Type: p.Cfg.Vocoder.Type}
@@ -356,6 +359,26 @@ func (p *Probe) Doctor(secretErr error) []Check {
 			"`trbo-bridge set key=value --live --save` to keep them, or restart Analog_Bridge to drop them")
 	default:
 		add("analog_bridge status", "ok", "running settings match bridge.yaml", "")
+	}
+
+	// The web page (SPEC §8).
+	switch {
+	case !p.Root:
+		needRoot("web page")
+	case !p.Sys.Exists(render.ApacheEnabled):
+		add("web page", "fail", "not enabled in Apache", "`sudo trbo-bridge apply`")
+	case !p.Sys.Exists(render.WebSocket):
+		add("web page", "fail", "trbo-bridge serve is not listening on "+render.WebSocket, "journalctl -u "+render.SvcWeb)
+	default:
+		if p.CheckASL == nil {
+			break
+		}
+		if err := p.CheckASL(p.Ctx); err != nil {
+			add("web page", "fail", "cannot check asl-web-ui logins: "+err.Error()+". The page refuses everyone until this is fixed",
+				"systemctl status asl-web-ui; if asl-web-ui was upgraded, its login API may have changed: check for a trbo-bridge update")
+		} else {
+			add("web page", "ok", "https://<this host>"+web.Prefix+" (asl-web-ui login)", "")
+		}
 	}
 
 	if out, _ := p.run("timedatectl", "show", "-p", "NTPSynchronized", "--value"); strings.TrimSpace(out) != "yes" {

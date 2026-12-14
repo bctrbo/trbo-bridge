@@ -24,6 +24,10 @@ func Uninstall(e *Env, purge bool) ([]Result, error) {
 		_, _ = e.run("systemctl", "disable", "--now", units[i])
 	}
 	_, _ = e.run("nft", "delete", "table", "inet", "trbo_bridge")
+	webWasOn := e.Sys.Exists(render.ApacheEnabled)
+	if webWasOn {
+		_, _ = e.run("a2disconf", "-q", "trbo-bridge")
+	}
 	add("services", "applied", "stopped and disabled "+strings.Join(units, ", "))
 
 	paths := make([]string, 0, len(e.State.Files))
@@ -69,6 +73,13 @@ func Uninstall(e *Env, purge bool) ([]Result, error) {
 	add("files", "applied", fmt.Sprintf("removed %d, restored %d (%s)", len(removed), len(restored), strings.Join(restored, ", ")))
 
 	_, _ = e.run("systemctl", "daemon-reload")
+	if webWasOn {
+		if _, err := e.run("systemctl", "reload", "apache2"); err != nil {
+			add("apache", "failed", err.Error())
+		} else {
+			add("apache", "applied", "web page removed from Apache")
+		}
+	}
 	if _, err := e.run("systemctl", "restart", "asterisk"); err != nil {
 		add("asterisk", "failed", err.Error())
 	} else {

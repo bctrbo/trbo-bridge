@@ -1,7 +1,9 @@
 package logs
 
 import (
+	"strings"
 	"testing"
+	"testing/fstest"
 	"time"
 )
 
@@ -64,5 +66,29 @@ M: 2026-12-13 22:40:15.299 DMR, Opening DMR Network
 	}
 	if s.LastIn == nil || s.LastOut == nil {
 		t.Error("calls before the restart must still be reported")
+	}
+}
+
+// After midnight UTC the login line is in yesterday's file (M1 box, 2026-12-14).
+func TestReadMMDVMAcrossDays(t *testing.T) {
+	fsys := fstest.MapFS{
+		"MMDVM_Bridge-2026-12-12.log": {Data: []byte("M: 2026-12-12 10:00:00.000 DMR, Logged into the master successfully: old\n")},
+		"MMDVM_Bridge-2026-12-13.log": {Data: []byte("M: 2026-12-13 22:00:00.000 MMDVM_Bridge-20210520_V1.6.8 is starting\n" +
+			"M: 2026-12-13 22:00:10.000 DMR, Logged into the master successfully: ng1\n")},
+		"MMDVM_Bridge-2026-12-14.log": {Data: []byte("M: 2026-12-14 00:05:00.000 DMR Slot 2, received network voice header from 3027005 to TG 8772\n")},
+	}
+	text := ReadMMDVM(fsys)
+	if strings.Contains(text, "old") {
+		t.Error("read past the last start")
+	}
+	s := ParseMMDVM(text, time.Time{})
+	if s.Login != LoggedIn || s.LastIn == nil || s.LastIn.TG != 8772 {
+		t.Errorf("%+v", s)
+	}
+	if got := NewestMMDVM(fsys); got != MMDVMDir+"/MMDVM_Bridge-2026-12-14.log" {
+		t.Errorf("newest %s", got)
+	}
+	if ReadMMDVM(fstest.MapFS{}) != "" {
+		t.Error("empty dir")
 	}
 }

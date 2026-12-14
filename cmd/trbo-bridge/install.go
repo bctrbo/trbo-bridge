@@ -161,7 +161,17 @@ func (a *app) installCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			e.Self = func() ([]byte, error) { // installed as /usr/local/sbin/trbo-bridge for the web unit
+				exe, err := os.Executable()
+				if err != nil {
+					return nil, err
+				}
+				return os.ReadFile(exe)
+			}
 			res, runErr := steps.Run(e, steps.InstallSteps())
+			if runErr == nil {
+				e.Warnings = append(e.Warnings, "web page: https://<this host>/asl-web-ui/trbo-bridge/ (log in to asl-web-ui)")
+			}
 			return a.report(res, e.Warnings, runErr, "trbo-bridge install")
 		},
 	}

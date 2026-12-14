@@ -241,6 +241,38 @@ func Binaries() Step {
 	}
 }
 
+// Program installs this binary as render.Program, so the web unit (and
+// trustees) have a fixed path. A new version restarts the web unit.
+func Program() Step {
+	return Step{
+		Name: "program",
+		Check: func(e *Env) (bool, string, error) {
+			if e.Self == nil {
+				return true, "not replaced (no binary given)", nil
+			}
+			self, err := e.Self()
+			if err != nil {
+				return false, "", err
+			}
+			if h, _ := e.Sys.HashFile(render.Program); h == system.HashBytes(self) {
+				return true, render.Program + " " + e.Version, nil
+			}
+			return false, "to install: " + render.Program, nil
+		},
+		Apply: func(e *Env) error {
+			self, err := e.Self()
+			if err != nil {
+				return err
+			}
+			if err := e.writeOwned(render.Program, self, 0o755, "root:root", "binary"); err != nil {
+				return err
+			}
+			e.markRestart(render.SvcWeb)
+			return nil
+		},
+	}
+}
+
 // writeOwned writes a file trbo-bridge owns, backing up anything foreign
 // that was there and recording it in state.
 func (e *Env) writeOwned(p string, data []byte, mode os.FileMode, owner, kind string) error {
@@ -518,6 +550,9 @@ func Services() Step {
 			if len(e.Restart) > 0 {
 				return false, "restart pending", nil
 			}
+			if !e.Sys.Exists(render.ApacheEnabled) {
+				return false, "web page not enabled in Apache", nil
+			}
 			for _, u := range e.units() {
 				en, _ := e.run("systemctl", "is-enabled", u)
 				ac, _ := e.run("systemctl", "is-active", u)
@@ -560,6 +595,23 @@ func Services() Step {
 					verb = "restart"
 				}
 				if _, err := e.run("systemctl", verb, u); err != nil {
+					return err
+				}
+			}
+			// The web page: our own Apache conf, enabled the Debian way. A
+			// graceful reload; asl-web-ui and allmon3 keep running.
+			if !e.Sys.Exists(render.ApacheEnabled) {
+				if out, err := e.run("a2enconf", "-q", "trbo-bridge"); err != nil {
+					return fmt.Errorf("a2enconf trbo-bridge: %v: %s", err, out)
+				}
+				e.markRestart(render.SvcApache)
+			}
+			if e.Restart[render.SvcApache] {
+				if out, err := e.run("apache2ctl", "configtest"); err != nil {
+					return fmt.Errorf("Apache config test failed, not reloading: %s", strings.TrimSpace(out))
+				}
+				e.logf("reloading apache2 (web page config changed)")
+				if _, err := e.run("systemctl", "reload", "apache2"); err != nil {
 					return err
 				}
 			}
@@ -633,13 +685,10 @@ func Verify() Step {
 
 // loginState is the MMDVM_Bridge login verdict since this run's restart.
 func (e *Env) loginState() string {
-	data, err := e.Sys.ReadFile(logs.MMDVMFile(e.Sys.Now()))
-	if err != nil {
-		return logs.Unknown
-	}
+	data := logs.ReadMMDVM(os.DirFS(e.Sys.P(logs.MMDVMDir)))
 	since := time.Time{}
 	if e.RestartedMMDVM {
 		since = e.Since
 	}
-	return logs.ParseMMDVM(string(data), since).Login
+	return logs.ParseMMDVM(data, since).Login
 }

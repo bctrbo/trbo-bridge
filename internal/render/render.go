@@ -39,10 +39,24 @@ const (
 	SvcAnalog   = "trbo-analog-bridge.service"
 	SvcAsterisk = "asterisk.service"
 	SvcFirewall = "trbo-bridge-firewall.service"
+	SvcWeb      = "trbo-bridge-web.service"
+	SvcApache   = "apache2.service" // reloaded, not restarted
+)
+
+// Program is where install puts the trbo-bridge binary itself (the web unit runs it).
+const Program = "/usr/local/sbin/trbo-bridge"
+
+// WebSocket is where `trbo-bridge serve` listens; Apache proxies to it.
+const WebSocket = "/run/trbo-bridge/web.sock"
+
+// ApacheConf is our Apache config, and ApacheEnabled the symlink a2enconf makes.
+const (
+	ApacheConf    = "/etc/apache2/conf-available/trbo-bridge.conf"
+	ApacheEnabled = "/etc/apache2/conf-enabled/trbo-bridge.conf"
 )
 
 // Units are the systemd units trbo-bridge owns, in start order.
-var Units = []string{SvcFirewall, SvcEmulator, SvcMMDVM, SvcAnalog}
+var Units = []string{SvcFirewall, SvcEmulator, SvcMMDVM, SvcAnalog, SvcWeb}
 
 // File is one rendered file.
 type File struct {
@@ -79,6 +93,8 @@ var specs = []spec{
 	{"trbo-analog-bridge.service.tmpl", "/etc/systemd/system/trbo-analog-bridge.service", 0o644, "root:root", false, []string{SvcAnalog}},
 	{"firewall.nft.tmpl", "/etc/trbo-bridge/firewall.nft", 0o644, "root:root", false, []string{SvcFirewall}},
 	{"trbo-bridge-firewall.service.tmpl", "/etc/systemd/system/trbo-bridge-firewall.service", 0o644, "root:root", false, []string{SvcFirewall}},
+	{"trbo-bridge-web.service.tmpl", "/etc/systemd/system/trbo-bridge-web.service", 0o644, "root:root", false, []string{SvcWeb}},
+	{"trbo-bridge-apache.conf.tmpl", ApacheConf, 0o644, "root:root", false, []string{SvcApache}},
 }
 
 type data struct {
@@ -86,7 +102,9 @@ type data struct {
 	C      config.Config
 	Secret string
 	Ports  Ports
-	Pins   struct{ AnalogBridge, MMDVMBridge string }
+	// Program and WebSocket are constants, passed in for the templates.
+	Program, WebSocket string
+	Pins               struct{ AnalogBridge, MMDVMBridge string }
 }
 
 var funcs = template.FuncMap{
@@ -108,7 +126,7 @@ func Render(c config.Config, secret string, pins fetch.Pins) ([]File, error) {
 	if err := config.ValidateSecret(secret); err != nil {
 		return nil, err
 	}
-	d := data{Header: Header, C: c, Secret: secret, Ports: FixedPorts}
+	d := data{Header: Header, C: c, Secret: secret, Ports: FixedPorts, Program: Program, WebSocket: WebSocket}
 	d.Pins.AnalogBridge = pins.DVSwitch.AnalogBridge.Repo + "@" + pins.DVSwitch.AnalogBridge.Commit[:12]
 	d.Pins.MMDVMBridge = pins.DVSwitch.MMDVMBridge.Repo + "@" + pins.DVSwitch.MMDVMBridge.Commit[:12]
 

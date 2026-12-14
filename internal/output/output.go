@@ -62,7 +62,8 @@ func (p Printer) Result(data any, text string) error {
 }
 
 // Fail prints an error. It returns nothing: the caller decides the exit code.
-func (p Printer) Fail(err error) {
+// ErrorOf turns an error into the envelope's error object.
+func ErrorOf(err error) *Error {
 	e := &Error{Code: "error", Message: err.Error()}
 	var ce *Coded
 	if errors.As(err, &ce) {
@@ -72,6 +73,11 @@ func (p Printer) Fail(err error) {
 	if errors.As(err, &ve) {
 		e.Code, e.Fields = "invalid_config", ve.Fields
 	}
+	return e
+}
+
+func (p Printer) Fail(err error) {
+	e := ErrorOf(err)
 	if p.JSON {
 		_ = p.encode(Envelope{OK: false, Error: e})
 		return

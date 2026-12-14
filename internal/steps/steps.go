@@ -28,6 +28,9 @@ type Env struct {
 	Download *fetch.Downloader
 	Version  string
 	Log      func(format string, a ...any)
+	// Self returns this program's own binary, which install copies to
+	// render.Program for the web unit. Nil: leave the installed one alone.
+	Self func() ([]byte, error)
 
 	// Restart collects the services whose files changed in this run.
 	Restart map[string]bool
@@ -128,6 +131,7 @@ func InstallSteps() []Step {
 		Packages(),
 		Binaries(),
 		MD380Emu(),
+		Program(),
 		Dirs(),
 		Rendered(),
 		ModulesConf(),

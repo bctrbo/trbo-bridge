@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>trbo-bridge</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>trbo-bridge</h1>
+    <span id="subtitle" class="muted">analog ⇄ DMR bridge</span>
+  </div>
+  <div class="who">
+    <span id="user" class="muted"></span>
+    <a href="/asl-web-ui/">asl-web-ui</a>
+  </div>
+</header>
+
+<nav id="tabs" role="tablist">
+  <button role="tab" data-tab="status" aria-selected="true">Status</button>
+  <button role="tab" data-tab="audio">Talkgroup &amp; audio</button>
+  <button role="tab" data-tab="settings">Settings</button>
+  <button role="tab" data-tab="logs">Logs &amp; checks</button>
+</nav>
+
+<div id="banner" class="banner" hidden></div>
+
+<main>
+  <!-- Status -->
+  <section id="status" class="tab">
+    <div class="grid">
+      <div class="card">
+        <h2>DMR server</h2>
+        <p class="big" id="st-login">…</p>
+        <p class="muted" id="st-server"></p>
+      </div>
+      <div class="card">
+        <h2>AllStarLink</h2>
+        <p class="big" id="st-link">…</p>
+        <p class="muted" id="st-radio"></p>
+      </div>
+      <div class="card">
+        <h2>Running</h2>
+        <p class="big" id="st-tg">…</p>
+        <p class="muted" id="st-audio"></p>
+        <ul id="st-unsaved" class="unsaved"></ul>
+        <button id="st-keep" class="small" hidden>Keep these (save)</button>
+      </div>
+      <div class="card wide">
+        <h2>Last calls</h2>
+        <table class="calls">
+          <tr><th>Analog → DMR</th><td id="st-out">…</td></tr>
+          <tr><th>DMR → analog</th><td id="st-in">…</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Services</h2>
+        <ul id="st-units" class="units"></ul>
+        <p class="muted" id="st-vocoder"></p>
+      </div>
+      <div class="card">
+        <h2>Patch</h2>
+        <p class="muted">Mute is live only; a restart clears it.</p>
+        <div class="seg" id="mute">
+          <button data-mute="OFF">Off</button>
+          <button data-mute="TLV">To DMR</button>
+          <button data-mute="USRP">To analog</button>
+          <button data-mute="BOTH">Both</button>
+        </div>
+        <p class="muted">Link between the bridge node and the radio node:</p>
+        <div class="row">
+          <button id="link-on">Connect</button>
+          <button id="link-off" class="danger">Disconnect</button>
+        </div>
+      </div>
+    </div>
+    <p class="muted foot" id="st-updated"></p>
+  </section>
+
+  <!-- Talkgroup & audio -->
+  <section id="audio" class="tab" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2>Talkgroup</h2>
+        <label>Talkgroup <span class="tag">live</span>
+          <input id="a-tg" type="number" min="1" max="16777215"></label>
+        <p class="muted">The server decides what the bridge hears: lock this peer to the same talkgroup and slot there.</p>
+        <div class="row"><button id="a-tg-live">Send now</button><button id="a-tg-save" class="primary">Send and save</button></div>
+      </div>
+      <div class="card">
+        <h2>Analog → DMR</h2>
+        <label>Mode <span class="tag">live</span> <select id="a-dmr-mode"></select></label>
+        <label>Gain <output id="a-dmr-gain-v"></output>
+          <input id="a-dmr-gain" type="range" min="0" max="5" step="0.05"></label>
+      </div>
+      <div class="card">
+        <h2>DMR → analog</h2>
+        <label>Mode <span class="tag">live</span> <select id="a-an-mode"></select></label>
+        <label>Gain <output id="a-an-gain-v"></output>
+          <input id="a-an-gain" type="range" min="0" max="5" step="0.05"></label>
+        <fieldset id="a-agc"><legend>AGC (USE_AGC mode)</legend>
+          <label>Threshold dB <input id="a-agc-0" type="number"></label>
+          <label>Slope dB <input id="a-agc-1" type="number"></label>
+          <label>Decay ms <input id="a-agc-2" type="number"></label>
+        </fieldset>
+      </div>
+    </div>
+    <div class="card actions">
+      <p class="muted">Audio changes take effect as you move them, and are lost on restart until saved.</p>
+      <div class="row">
+        <button id="a-revert">Back to saved</button>
+        <button id="a-save" class="primary">Save audio</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="settings" class="tab" hidden>
+    <p class="banner warn">Saving here restarts the bridge (and Asterisk if an ASL node changes): a call in progress drops.</p>
+    <form class="card" data-keys="identity.callsign identity.radio_id identity.source_id identity.location identity.description">
+      <h2>Identity</h2>
+      <label>Callsign <input name="identity.callsign" required></label>
+      <label>Radio ID <input name="identity.radio_id" type="number" required>
+        <small class="muted">As registered with the server and radioid.net; analog calls show it as their source.</small></label>
+      <label>Source ID <input name="identity.source_id" type="number">
+        <small class="muted">Only if the radio ID is longer than a DMR ID (over 16777215). Empty otherwise.</small></label>
+      <label>Location <input name="identity.location" maxlength="50"></label>
+      <label>Description <input name="identity.description" maxlength="50"></label>
+      <button class="primary">Save and apply</button>
+    </form>
+    <form class="card" data-keys="server.address server.port server.local_port server.jitter">
+      <h2>DMR server</h2>
+      <label>Address <input name="server.address" required></label>
+      <label>UDP port <input name="server.port" type="number" required></label>
+      <label>Local port <input name="server.local_port" type="number"></label>
+      <label>Jitter buffer (ms) <input name="server.jitter" type="number"></label>
+      <button class="primary">Save and apply</button>
+    </form>
+    <form class="card" id="pw-form">
+      <h2>Server password</h2>
+      <p class="muted">Never shown. Enter a new one to replace it.</p>
+      <label>New password <input id="pw1" type="password" autocomplete="new-password" required></label>
+      <label>Again <input id="pw2" type="password" autocomplete="new-password" required></label>
+      <button class="primary">Replace and apply</button>
+    </form>
+    <form class="card" data-keys="talkgroup.slot talkgroup.color_code talkgroup.min_tx_ms">
+      <h2>Slot and timing</h2>
+      <label>Timeslot <select name="talkgroup.slot"><option>1</option><option>2</option></select></label>
+      <label>Colour code <input name="talkgroup.color_code" type="number" min="0" max="15"></label>
+      <label>Hang time on the DMR side (ms) <input name="talkgroup.min_tx_ms" type="number" min="0" max="10000"></label>
+      <button class="primary">Save and apply</button>
+    </form>
+    <form class="card" data-keys="asl.radio_node asl.private_node">
+      <h2>AllStarLink</h2>
+      <label>Radio node <input name="asl.radio_node" type="number" required></label>
+      <label>Bridge (private) node <input name="asl.private_node" type="number" required></label>
+      <p class="muted">Changing a node restarts Asterisk.</p>
+      <button class="primary">Save and apply</button>
+    </form>
+    <div id="apply-result" class="card" hidden></div>
+  </section>
+
+  <!-- Logs & checks -->
+  <section id="logs" class="tab" hidden>
+    <div class="card">
+      <h2>Checks</h2>
+      <div class="row"><button id="doctor-run" class="primary">Run checks</button>
+        <a id="backup" href="api/backup" download="bridge.yaml">Download bridge.yaml</a></div>
+      <ul id="doctor" class="checks"></ul>
+    </div>
+    <div class="card">
+      <h2>Logs</h2>
+      <div class="row">
+        <select id="log-name"></select>
+        <select id="log-n"><option>50</option><option>100</option><option>300</option></select>
+        <button id="log-load">Refresh</button>
+      </div>
+      <pre id="log-text"></pre>
+    </div>
+  </section>
+</main>
+</body>
+</html>

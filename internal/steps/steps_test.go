@@ -15,6 +15,7 @@ import (
 	"github.com/ve7ka/trbo-bridge/internal/config"
 	"github.com/ve7ka/trbo-bridge/internal/fetch"
 	"github.com/ve7ka/trbo-bridge/internal/logs"
+	"github.com/ve7ka/trbo-bridge/internal/render"
 	"github.com/ve7ka/trbo-bridge/internal/state"
 	"github.com/ve7ka/trbo-bridge/internal/system"
 )
@@ -81,6 +82,12 @@ func (f *fakeBox) Run(_ context.Context, name string, args ...string) (string, e
 		}
 	case strings.HasPrefix(cmd, "systemctl disable --now "):
 		f.enabled[args[2]], f.active[args[2]] = false, false
+	case cmd == "a2enconf -q trbo-bridge":
+		full := filepath.Join(f.root, "etc/apache2/conf-enabled/trbo-bridge.conf")
+		os.MkdirAll(filepath.Dir(full), 0o755)
+		os.Symlink("../conf-available/trbo-bridge.conf", full)
+	case cmd == "a2disconf -q trbo-bridge":
+		os.Remove(filepath.Join(f.root, "etc/apache2/conf-enabled/trbo-bridge.conf"))
 	case cmd == "asterisk -rx rpt localnodes":
 		return "\nNode\n----\n" + strings.Join(f.localNode, "\n") + "\n", nil
 	case strings.HasPrefix(cmd, "asterisk -rx rpt stats"):
@@ -197,7 +204,7 @@ func (h *harness) env() *Env {
 		h.t.Fatal(err)
 	}
 	return &Env{Ctx: context.Background(), Sys: h.sys, State: st, Cfg: h.cfg, Secret: "pw-123", Pins: h.pins,
-		Arch: "amd64", Download: h.dl, Settle: time.Millisecond}
+		Arch: "amd64", Download: h.dl, Settle: time.Millisecond, Self: func() ([]byte, error) { return []byte("trbo-bridge binary"), nil }}
 }
 
 func statuses(rs []Result) map[string]string {
@@ -216,7 +223,7 @@ func TestInstallRerunUninstall(t *testing.T) {
 		t.Fatalf("install: %v\n%+v", err, res)
 	}
 	st := statuses(res)
-	for _, s := range []string{"binaries", "md380-emu", "configuration", "chan_usrp", "services"} {
+	for _, s := range []string{"binaries", "md380-emu", "program", "configuration", "chan_usrp", "services"} {
 		if st[s] != "applied" {
 			t.Errorf("%s: %s", s, st[s])
 		}
@@ -237,6 +244,14 @@ func TestInstallRerunUninstall(t *testing.T) {
 			t.Errorf("missing %s", p)
 		}
 	}
+	for _, p := range []string{render.Program, render.ApacheConf, render.ApacheEnabled, "/etc/systemd/system/trbo-bridge-web.service"} {
+		if !h.sys.Exists(p) {
+			t.Errorf("web: missing %s", p)
+		}
+	}
+	if h.box.count("systemctl reload apache2") != 1 || h.box.count("apache2ctl configtest") != 1 {
+		t.Error("apache not config-tested and reloaded exactly once")
+	}
 	if fi, err := os.Stat(h.sys.P("/opt/MMDVM_Bridge/MMDVM_Bridge.ini")); err != nil || fi.Mode().Perm() != 0o600 {
 		t.Errorf("MMDVM_Bridge.ini mode: %v %v", fi.Mode(), err)
 	}
@@ -253,8 +268,8 @@ func TestInstallRerunUninstall(t *testing.T) {
 			t.Errorf("rerun %s: %s", s, status)
 		}
 	}
-	if n := h.box.count("systemctl restart"); n != 0 {
-		t.Errorf("rerun restarted %d services", n)
+	if n := h.box.count("systemctl restart") + h.box.count("systemctl reload"); n != 0 {
+		t.Errorf("rerun restarted or reloaded %d services", n)
 	}
 
 	// Uninstall: original modules.conf byte for byte, foreign file restored, ours gone.
@@ -269,7 +284,11 @@ func TestInstallRerunUninstall(t *testing.T) {
 	if got, _ := h.sys.ReadFile("/opt/MMDVM_Bridge/DVSwitch.ini"); string(got) != "; someone else's DVSwitch.ini\n" {
 		t.Errorf("foreign DVSwitch.ini not restored: %q", got)
 	}
-	for _, p := range []string{RptInclude, "/opt/Analog_Bridge/Analog_Bridge", "/opt/md380-emu", "/etc/systemd/system/trbo-analog-bridge.service", state.Path, "/opt/Analog_Bridge"} {
+	if h.box.count("a2disconf -q trbo-bridge") != 1 || h.box.count("systemctl reload apache2") != 1 { // call log was reset before the rerun
+		t.Error("uninstall did not disable the Apache conf and reload")
+	}
+	for _, p := range []string{RptInclude, "/opt/Analog_Bridge/Analog_Bridge", "/opt/md380-emu", "/etc/systemd/system/trbo-analog-bridge.service", state.Path, "/opt/Analog_Bridge",
+		render.Program, render.ApacheConf, render.ApacheEnabled, "/etc/systemd/system/trbo-bridge-web.service"} {
 		if h.sys.Exists(p) {
 			t.Errorf("%s still exists after uninstall", p)
 		}

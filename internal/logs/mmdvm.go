@@ -3,8 +3,10 @@
 package logs
 
 import (
+	"io/fs"
 	"path"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -18,6 +20,38 @@ const (
 // MMDVMFile is MMDVM_Bridge's log for a day (it names and stamps in UTC).
 func MMDVMFile(t time.Time) string {
 	return path.Join(MMDVMDir, "MMDVM_Bridge-"+t.UTC().Format("2006-01-02")+".log")
+}
+
+// ReadMMDVM returns MMDVM_Bridge's log since the process last started. It
+// writes one file per UTC day, and only creates the day's file when it next
+// logs something, so a bridge that logged in yesterday has its login line in
+// an older file: read back from the newest file to the one with the last
+// "is starting" (at most 31 files). fsys is the log directory.
+func ReadMMDVM(fsys fs.FS) string {
+	names, _ := fs.Glob(fsys, "MMDVM_Bridge-*.log")
+	sort.Strings(names) // dates sort as text
+	var parts []string
+	for i := len(names) - 1; i >= 0 && len(parts) < 31; i-- {
+		data, err := fs.ReadFile(fsys, names[i])
+		if err != nil {
+			continue
+		}
+		parts = append([]string{string(data)}, parts...)
+		if strings.Contains(string(data), " is starting") {
+			break
+		}
+	}
+	return strings.Join(parts, "")
+}
+
+// NewestMMDVM is the newest MMDVM_Bridge log file name in fsys, or "".
+func NewestMMDVM(fsys fs.FS) string {
+	names, _ := fs.Glob(fsys, "MMDVM_Bridge-*.log")
+	sort.Strings(names)
+	if len(names) == 0 {
+		return ""
+	}
+	return path.Join(MMDVMDir, names[len(names)-1])
 }
 
 // Login verdicts.

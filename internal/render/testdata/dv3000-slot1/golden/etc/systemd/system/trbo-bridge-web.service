@@ -1,0 +1,16 @@
+# managed by trbo-bridge: do not edit. Change /etc/trbo-bridge/bridge.yaml and run `trbo-bridge apply`.
+[Unit]
+Description=trbo-bridge: web page, served inside asl-web-ui (/asl-web-ui/trbo-bridge/)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/trbo-bridge serve --socket /run/trbo-bridge/web.sock
+# /run/trbo-bridge must be traversable by Apache (www-data); the socket itself is root:www-data 0660.
+RuntimeDirectory=trbo-bridge
+RuntimeDirectoryMode=0755
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

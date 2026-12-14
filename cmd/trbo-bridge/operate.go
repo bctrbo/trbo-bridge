@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -18,8 +19,10 @@ import (
 	"github.com/ve7ka/trbo-bridge/internal/logs"
 	"github.com/ve7ka/trbo-bridge/internal/output"
 	"github.com/ve7ka/trbo-bridge/internal/render"
+	"github.com/ve7ka/trbo-bridge/internal/state"
 	"github.com/ve7ka/trbo-bridge/internal/steps"
 	"github.com/ve7ka/trbo-bridge/internal/system"
+	"github.com/ve7ka/trbo-bridge/internal/web"
 )
 
 func (a *app) probe(ctx context.Context) (*health.Probe, error) {
@@ -31,7 +34,8 @@ func (a *app) probe(ctx context.Context) (*health.Probe, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &health.Probe{Ctx: ctx, Sys: system.Real(), Cfg: cfg, Pins: pins, Arch: runtime.GOARCH, Root: os.Geteuid() == 0}, nil
+	return &health.Probe{Ctx: ctx, Sys: system.Real(), Cfg: cfg, Pins: pins, Arch: runtime.GOARCH, Root: os.Geteuid() == 0,
+		CheckASL: func(ctx context.Context) error { return web.CheckASL(ctx, web.ASLSocket) }}, nil
 }
 
 func ago(t time.Time) string {
@@ -153,75 +157,100 @@ func (a *app) doctorCmd() *cobra.Command {
 	}
 }
 
+// LogNames are the logs `logs` and the web page show, in order.
+var LogNames = []string{"mmdvm", "analog", "emulator", "asterisk"}
+
+// readLogs returns the last n lines of each named log ("" for all), with the
+// server password redacted.
+func (a *app) readLogs(ctx context.Context, which string, n int) (map[string][]string, []string, error) {
+	sys := system.Real()
+	cfg, _ := a.load()
+	secret := ""
+	if os.Geteuid() == 0 {
+		secret, _ = config.ReadSecret(cfg.Server.PasswordFile)
+	}
+	read := func(f string) []string {
+		data, err := sys.ReadFile(f)
+		if err != nil {
+			return []string{"(" + err.Error() + ")"}
+		}
+		return logs.Tail(string(data), n)
+	}
+	journal := func(unit string) []string {
+		out, err := sys.Run.Run(ctx, "journalctl", "-u", unit, "-n", fmt.Sprint(n), "--no-pager", "-o", "short-iso")
+		if err != nil {
+			return []string{"(" + strings.TrimSpace(out) + ")"}
+		}
+		return logs.Tail(out, n)
+	}
+	nodeLines := func() []string {
+		data, err := sys.ReadFile("/var/log/asterisk/messages.log")
+		if err != nil {
+			return []string{"(" + err.Error() + ")"}
+		}
+		var keep []string
+		needles := []string{"usrp", "USRP", fmt.Sprint(cfg.ASL.PrivateNode), fmt.Sprint(cfg.ASL.RadioNode)}
+		for _, line := range strings.Split(string(data), "\n") {
+			for _, nd := range needles {
+				if strings.Contains(line, nd) {
+					keep = append(keep, line)
+					break
+				}
+			}
+		}
+		return logs.Tail(strings.Join(keep, "\n"), n)
+	}
+	sources := map[string]func() []string{
+		"analog": func() []string { return read(logs.AnalogBridgeFile) },
+		"mmdvm": func() []string {
+			f := logs.NewestMMDVM(os.DirFS(sys.P(logs.MMDVMDir)))
+			if f == "" {
+				return []string{"(no MMDVM_Bridge log in " + logs.MMDVMDir + ")"}
+			}
+			return read(f)
+		},
+		"emulator": func() []string { return journal(render.SvcEmulator) },
+		"asterisk": nodeLines,
+	}
+	order := LogNames
+	if which != "" {
+		if _, ok := sources[which]; !ok {
+			return nil, nil, output.Errorf("usage", "unknown log %q (analog, mmdvm, emulator, asterisk)", which)
+		}
+		order = []string{which}
+	}
+	result := map[string][]string{}
+	for _, k := range order {
+		lines := sources[k]()
+		if secret != "" {
+			for i := range lines {
+				lines[i] = strings.ReplaceAll(lines[i], secret, "********")
+			}
+		}
+		result[k] = lines
+	}
+	return result, order, nil
+}
+
 func (a *app) logsCmd() *cobra.Command {
 	var n int
 	cmd := &cobra.Command{
 		Use:       "logs [analog|mmdvm|emulator|asterisk]",
 		Short:     "recent log lines from each service (the server password is redacted)",
 		Args:      cobra.MaximumNArgs(1),
-		ValidArgs: []string{"analog", "mmdvm", "emulator", "asterisk"},
+		ValidArgs: LogNames,
 		RunE: func(_ *cobra.Command, args []string) error {
-			sys := system.Real()
-			cfg, _ := a.load()
-			secret := ""
-			if os.Geteuid() == 0 {
-				secret, _ = config.ReadSecret(cfg.Server.PasswordFile)
-			}
-			read := func(f string) []string {
-				data, err := sys.ReadFile(f)
-				if err != nil {
-					return []string{"(" + err.Error() + ")"}
-				}
-				return logs.Tail(string(data), n)
-			}
-			journal := func(unit string) []string {
-				out, err := sys.Run.Run(context.Background(), "journalctl", "-u", unit, "-n", fmt.Sprint(n), "--no-pager", "-o", "short-iso")
-				if err != nil {
-					return []string{"(" + strings.TrimSpace(out) + ")"}
-				}
-				return logs.Tail(out, n)
-			}
-			nodeLines := func() []string {
-				data, err := sys.ReadFile("/var/log/asterisk/messages.log")
-				if err != nil {
-					return []string{"(" + err.Error() + ")"}
-				}
-				var keep []string
-				needles := []string{"usrp", "USRP", fmt.Sprint(cfg.ASL.PrivateNode), fmt.Sprint(cfg.ASL.RadioNode)}
-				for _, line := range strings.Split(string(data), "\n") {
-					for _, nd := range needles {
-						if strings.Contains(line, nd) {
-							keep = append(keep, line)
-							break
-						}
-					}
-				}
-				return logs.Tail(strings.Join(keep, "\n"), n)
-			}
-			sources := map[string]func() []string{
-				"analog":   func() []string { return read(logs.AnalogBridgeFile) },
-				"mmdvm":    func() []string { return read(logs.MMDVMFile(time.Now())) },
-				"emulator": func() []string { return journal(render.SvcEmulator) },
-				"asterisk": nodeLines,
-			}
-			order := []string{"mmdvm", "analog", "emulator", "asterisk"}
+			which := ""
 			if len(args) == 1 {
-				if _, ok := sources[args[0]]; !ok {
-					return output.Errorf("usage", "unknown log %q (analog, mmdvm, emulator, asterisk)", args[0])
-				}
-				order = args
+				which = args[0]
 			}
-			result := map[string][]string{}
+			result, order, err := a.readLogs(context.Background(), which, n)
+			if err != nil {
+				return err
+			}
 			var b strings.Builder
 			for _, k := range order {
-				lines := sources[k]()
-				if secret != "" {
-					for i := range lines {
-						lines[i] = strings.ReplaceAll(lines[i], secret, "********")
-					}
-				}
-				result[k] = lines
-				fmt.Fprintf(&b, "== %s\n%s\n", k, strings.Join(lines, "\n"))
+				fmt.Fprintf(&b, "== %s\n%s\n", k, strings.Join(result[k], "\n"))
 			}
 			return a.out.Result(result, strings.TrimRight(b.String(), "\n"))
 		},
@@ -230,21 +259,23 @@ func (a *app) logsCmd() *cobra.Command {
 	return cmd
 }
 
+// mute sends a live mute; not saved, cleared when Analog_Bridge restarts.
+func mute(mode string) (string, error) {
+	mode = strings.ToUpper(mode)
+	if !slices.Contains(abctl.MuteModes, mode) {
+		return "", output.Errorf("usage", "mute takes off, usrp, tlv or both")
+	}
+	return mode, abctl.Send(render.FixedPorts.TLVFromMMDVM, "mute="+mode)
+}
+
 func (a *app) muteCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "mute off|usrp|tlv|both",
 		Short: "mute the bridge live (usrp: DMR→analog, tlv: analog→DMR); not saved, cleared by a restart",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
-			mode := strings.ToUpper(args[0])
-			ok := false
-			for _, m := range abctl.MuteModes {
-				ok = ok || m == mode
-			}
-			if !ok {
-				return output.Errorf("usage", "mute takes off, usrp, tlv or both")
-			}
-			if err := abctl.Send(render.FixedPorts.TLVFromMMDVM, "mute="+mode); err != nil {
+			mode, err := mute(args[0])
+			if err != nil {
 				return err
 			}
 			return a.out.Result(map[string]any{"mute": mode}, "mute "+mode)
@@ -252,62 +283,110 @@ func (a *app) muteCmd() *cobra.Command {
 	}
 }
 
-// setLive implements `set --live [--save]`: validate against bridge.yaml,
-// send the live commands, and with --save also write bridge.yaml and the
+// LiveResult is what a live change did.
+type LiveResult struct {
+	Sent  []string `json:"sent"`
+	Saved bool     `json:"saved"`
+}
+
+// applyLive validates the changes against bridge.yaml, sends them to the
+// running Analog_Bridge, and with save also writes bridge.yaml and the
 // rendered files (without restarting Analog_Bridge, which already runs them).
-func (a *app) setLive(kvs map[string]string, keys []string, save bool) error {
+func (a *app) applyLive(ctx context.Context, kvs []config.KV, save bool) (*LiveResult, error) {
 	doc, err := os.ReadFile(a.configPath)
 	if err != nil {
-		return output.Errorf("no_config", "%v", err)
+		return nil, output.Errorf("no_config", "%v", err)
 	}
-	var cfg config.Config
-	for _, k := range keys {
-		if doc, cfg, err = config.Set(doc, k, kvs[k]); err != nil {
-			return err
-		}
+	doc, cfg, err := config.SetMany(doc, kvs)
+	if err != nil {
+		return nil, err
 	}
 	var cmds []string
-	for _, k := range keys {
-		c, ok := abctl.LiveCommands(cfg, k)
+	for _, kv := range kvs {
+		c, ok := abctl.LiveCommands(cfg, kv.Key)
 		if !ok {
-			return output.Errorf("not_live", "%s cannot be changed live: run `trbo-bridge set %s=%s` then `sudo trbo-bridge apply`", k, k, kvs[k])
+			return nil, output.Errorf("not_live", "%s cannot be changed live: save it and apply (it restarts the bridge)", kv.Key)
 		}
 		cmds = append(cmds, c...)
 	}
 	for _, c := range cmds {
 		if err := abctl.Send(render.FixedPorts.TLVFromMMDVM, c); err != nil {
-			return err
+			return nil, err
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
 	if !save {
-		return a.out.Result(map[string]any{"sent": cmds, "saved": false},
-			"sent "+strings.Join(cmds, ", ")+" (not saved: `--save` to keep it)")
+		return &LiveResult{Sent: cmds}, nil
 	}
 	if err := requireRoot(); err != nil {
-		return err
+		return nil, err
 	}
 	if err := writeAtomic(a.configPath, doc, 0o644); err != nil {
-		return err
+		return nil, err
 	}
 	secret, err := config.ReadSecret(cfg.Server.PasswordFile)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	e, err := a.newEnv(context.Background(), cfg, secret)
+	e, err := a.newEnv(ctx, cfg, secret)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	e.Log = nil
 	if _, err := steps.Run(e, []steps.Step{steps.Rendered()}); err != nil {
-		return err
+		return nil, err
 	}
 	// Analog_Bridge already runs these values; only a restart of anything else is due.
 	delete(e.Restart, render.SvcAnalog)
 	if len(e.Restart) > 0 {
 		if _, err := steps.Run(e, []steps.Step{steps.Services()}); err != nil {
-			return err
+			return nil, err
 		}
 	}
-	return a.out.Result(map[string]any{"sent": cmds, "saved": true}, "sent "+strings.Join(cmds, ", ")+" and saved")
+	return &LiveResult{Sent: cmds, Saved: true}, nil
+}
+
+// saveAndApply writes changes to bridge.yaml (backing it up) and, with a new
+// password if given, applies: render, restart what changed, verify.
+func (a *app) saveAndApply(ctx context.Context, kvs []config.KV, newSecret string) (*runReport, error) {
+	if err := requireRoot(); err != nil {
+		return nil, err
+	}
+	doc, err := os.ReadFile(a.configPath)
+	if err != nil {
+		return nil, output.Errorf("no_config", "%v", err)
+	}
+	cfg, err := config.Parse(doc)
+	if err != nil {
+		return nil, err
+	}
+	if len(kvs) > 0 {
+		var newDoc []byte
+		if newDoc, cfg, err = config.SetMany(doc, kvs); err != nil {
+			return nil, err
+		}
+		if _, err := system.Real().Backup(a.configPath, state.BackupDir); err != nil {
+			return nil, err
+		}
+		if err := writeAtomic(a.configPath, newDoc, 0o644); err != nil {
+			return nil, err
+		}
+	}
+	secret := newSecret
+	if secret != "" {
+		if err := config.ValidateSecret(secret); err != nil {
+			return nil, output.Errorf("invalid_password", "%v", err)
+		}
+		if err := config.WriteSecret(cfg.Server.PasswordFile, secret); err != nil {
+			return nil, err
+		}
+	} else if secret, err = config.ReadSecret(cfg.Server.PasswordFile); err != nil {
+		return nil, err
+	}
+	e, err := a.newEnv(ctx, cfg, secret)
+	if err != nil {
+		return nil, err
+	}
+	res, err := steps.Run(e, steps.ApplySteps())
+	return &runReport{Results: res, Warnings: e.Warnings}, err
 }
