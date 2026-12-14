@@ -25,7 +25,8 @@ Built for BC-TRBO, and usable with any HBP/MMDVM server.
 ## Requirements
 
 - Debian 13 (trixie) or newer, ASL3, and asl-web-ui (part of the standard `apt install asl3 asl-web-ui`).
-- amd64. Raspberry Pi (arm64) support is not yet validated.
+- amd64 or arm64 (64-bit Raspberry Pi OS; tested on a Pi 3B+ with the ASL3 appliance image). Use a proper
+  Pi power supply.
 - A working radio node with calibrated audio levels (`simpleusb.conf` or `usbradio.conf`), and the bridge's
   registration with your DMR network: radio ID, server, port, password, talkgroup and slot.
 
@@ -45,7 +46,7 @@ Answer the questions, then open `https://<your node>/asl-web-ui/trbo-bridge/` af
 
 ```
 go test ./...
-GOOS=linux GOARCH=amd64 go build ./cmd/trbo-bridge
+GOOS=linux GOARCH=amd64 go build ./cmd/trbo-bridge   # or GOARCH=arm64 for a Raspberry Pi
 ```
 
 Releases with prebuilt binaries are planned. Until then, build from source.
