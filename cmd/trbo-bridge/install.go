@@ -86,9 +86,16 @@ func signalContext() (context.Context, context.CancelFunc) {
 type runReport struct {
 	Results  []steps.Result `json:"results"`
 	Warnings []string       `json:"warnings,omitempty"`
+	WebURLs  []string       `json:"web_urls,omitempty"` // install: where the page is
 }
 
 func (a *app) report(res []steps.Result, warnings []string, runErr error, title string) error {
+	return a.reportWith(runReport{Results: res, Warnings: warnings}, runErr, title, "")
+}
+
+// reportWith prints a run's results, then footer (text output only).
+func (a *app) reportWith(rep runReport, runErr error, title, footer string) error {
+	res, warnings := rep.Results, rep.Warnings
 	if runErr != nil {
 		if a.json {
 			return &output.Coded{Code: "step_failed", Err: fmt.Errorf("%w (results: %d steps)", runErr, len(res))}
@@ -103,7 +110,11 @@ func (a *app) report(res []steps.Result, warnings []string, runErr error, title 
 	for _, w := range warnings {
 		fmt.Fprintf(&b, "  warning: %s\n", w)
 	}
-	return a.out.Result(runReport{Results: res, Warnings: warnings}, strings.TrimRight(b.String(), "\n"))
+	text := strings.TrimRight(b.String(), "\n")
+	if footer != "" {
+		text += "\n\n" + footer
+	}
+	return a.out.Result(rep, text)
 }
 
 func (a *app) installCmd() *cobra.Command {
@@ -169,10 +180,14 @@ func (a *app) installCmd() *cobra.Command {
 				return os.ReadFile(exe)
 			}
 			res, runErr := steps.Run(e, steps.InstallSteps())
+			rep := runReport{Results: res, Warnings: e.Warnings}
+			footer := ""
 			if runErr == nil {
-				e.Warnings = append(e.Warnings, "web page: https://<this host>/asl-web-ui/trbo-bridge/ (log in to asl-web-ui)")
+				addrs := localWebAddrs()
+				rep.WebURLs = webURLs(addrs)
+				footer = nextSteps(cfg, addrs, e.Warnings, useANSI())
 			}
-			return a.report(res, e.Warnings, runErr, "trbo-bridge install")
+			return a.reportWith(rep, runErr, "trbo-bridge install", footer)
 		},
 	}
 	cmd.Flags().BoolVar(&pwStdin, "password-stdin", false, "read the server password from stdin (one line)")

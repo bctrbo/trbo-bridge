@@ -83,9 +83,7 @@ func (a *app) runWizard(fresh bool) (*config.Config, string, error) {
 	w, done := wizardIO()
 	defer done()
 	if fresh {
-		fmt.Fprintln(w.Out, "trbo-bridge: links an AllStarLink node to one DMR talkgroup.\n"+
-			"Have your DMR network registration at hand (radio ID, server, port, password).\n"+
-			"Press Enter to accept a [default]. Ctrl-C cancels without changing anything.")
+		fmt.Fprintln(w.Out, welcome())
 	}
 	res, err := wizard.Run(w, start, hints(sys, own), fresh)
 	if err != nil {

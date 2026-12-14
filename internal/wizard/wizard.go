@@ -374,9 +374,10 @@ func Run(w IO, start config.Config, h Hints, fresh bool) (*Result, error) {
 		res.Changes = append(res.Changes, config.KV{Key: "identity.source_id", Value: "0"})
 	}
 	if fresh || c.Vocoder != orig.Vocoder {
-		res.Changes = append(res.Changes,
-			config.KV{Key: "vocoder.type", Value: c.Vocoder.Type},
-			config.KV{Key: "vocoder.dv3000.device", Value: config.Quote(c.Vocoder.DV3000.Device)})
+		res.Changes = append(res.Changes, config.KV{Key: "vocoder.type", Value: c.Vocoder.Type})
+		if c.Vocoder.Type == "dv3000" {
+			res.Changes = append(res.Changes, config.KV{Key: "vocoder.dv3000.device", Value: config.Quote(c.Vocoder.DV3000.Device)})
+		}
 	}
 
 	if len(res.Changes) == 0 && res.Secret == "" {

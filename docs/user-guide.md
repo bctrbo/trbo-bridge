@@ -97,14 +97,28 @@ The bridge connects to the DMR server like a hotspot or repeater. Register it fi
    - It adds the bridge node to Asterisk and **restarts Asterisk once**: your node is off the air for a few seconds.
    - It starts the bridge and checks that it logged in to the server and linked to your node.
 
-   A normal run ends like this:
+   A normal run ends with a box that gives the web page's address on your network, and what to do next:
 
    ```
      verify         checked  md380-emu listening; logged in to ng1.bctrbo.net; node 1998 linked to 1999
-     warning: web page: https://<this host>/asl-web-ui/trbo-bridge/ (log in to asl-web-ui)
+
+   ╭──────────────────────────────────────────────────────────────────────────╮
+   │  ✔ trbo-bridge is installed and running                                  │
+   │    Bridge node 1998 ⇄ radio node 1999                                    │
+   │    TG 8772, slot 2 on ng1.bctrbo.net                                     │
+   │                                                                          │
+   │  Web page                                                                │
+   │    https://192.168.0.105/asl-web-ui/trbo-bridge/                         │
+   │    https://mynode.local/asl-web-ui/trbo-bridge/                          │
+   │    Log in to asl-web-ui first, with your asl-web-ui account.             │
+   │  …                                                                       │
+   ╰──────────────────────────────────────────────────────────────────────────╯
    ```
 
-Running `sudo ./trbo-bridge install` again is safe: it only redoes what is missing or changed. Your settings are kept
+   If the box says to check the warnings, the warnings above it say what is wrong; `sudo trbo-bridge doctor`
+   checks everything again.
+
+Running `sudo trbo-bridge install` again is safe: it only redoes what is missing or changed. Your settings are kept
 in `/etc/trbo-bridge/bridge.yaml`.
 
 **After an install, key up and listen.** The installer warns you if your radio node shows a signal on its input

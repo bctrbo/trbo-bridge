@@ -175,9 +175,21 @@ sudo ./trbo-bridge-linux-$arch install</code></pre></div>
       seconds. Afterwards, key up and listen. If your radio node's COS is stuck or floating (radio off, COR not
       wired), the bridge sends it to the talkgroup; the installer warns you if it sees a signal on the radio's input.</p>
 
-    <p>The installer ends by checking that the bridge logged in to BC-TRBO and linked to your node:</p>
+    <p>The installer ends by checking that the bridge logged in to BC-TRBO and linked to your node. Then a box gives
+      the web page's address on your network and the next steps:</p>
     <div class="code"><pre><code>  verify   checked  md380-emu listening; logged in to ng1.bctrbo.net; node 1998 linked to 1999
-  warning: web page: https://&lt;this host&gt;/asl-web-ui/trbo-bridge/ (log in to asl-web-ui)</code></pre></div>
+
+╭──────────────────────────────────────────────────────────────────────────╮
+│  ✔ trbo-bridge is installed and running                                  │
+│    Bridge node 1998 ⇄ radio node 1999                                    │
+│    TG 8772, slot 2 on ng1.bctrbo.net                                     │
+│                                                                          │
+│  Web page                                                                │
+│    https://192.168.0.105/asl-web-ui/trbo-bridge/                         │
+│    https://mynode.local/asl-web-ui/trbo-bridge/                          │
+│    Log in to asl-web-ui first, with your asl-web-ui account.             │
+│  …                                                                       │
+╰──────────────────────────────────────────────────────────────────────────╯</code></pre></div>
     <p>Running the installer again is safe: it only redoes what is missing or changed.</p>
   </div>
 </section>
