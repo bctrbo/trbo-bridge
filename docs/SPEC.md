@@ -114,7 +114,9 @@ DVSwitch's apt repo (part of the `dvswitch` metapackage).
   needed. The declared `Depends: qemu-user-static` is unused; we unpack, not install. Server mode:
   `/opt/md380-emu/qemu-arm-static /opt/md380-emu/md380-emu -S 2470`. CPU about 9 % of one i5 core while
   encoding. Proven in production elsewhere on BC-TRBO.
-- arm64 deb (`md380-emu_20240812-21_arm64.deb`, sha256 `3a3448cb…b064f`): inspect in M2b.
+- arm64 deb (`md380-emu_20240812-21_arm64.deb`, sha256 `3a3448cb…b064f`), inspected 2026-12-13. It holds the same
+  `md380-emu` as amd64 (32-bit ARM, static) and its own static aarch64 `qemu-arm-static` (`eee747f8…`), so the unit
+  is the same. Running it on a Pi is still to verify (M2b).
 
 ### 3.3 AMBE dongle (optional)
 

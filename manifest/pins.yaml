@@ -33,4 +33,6 @@ md380_emu:
       version: 20240812-21
       path: pool/hamradio/m/md380-emu/md380-emu_20240812-21_arm64.deb
       sha256: 3a3448cb5ce58e84c0388ca5a056beab91dd5a0d6d952746388e5eba163b064f
-      contents: {}   # inspect in M2b
+      contents:   # inspected 2026-12-13: same md380-emu as amd64; the deb's own static aarch64 qemu-arm-static
+        opt/md380-emu/md380-emu: d29dd0cdb88f4023bc56f71ab5f3a7e709cfbc323d5022d19888a70df8183dc3
+        opt/md380-emu/qemu-arm-static: eee747f8dcfa056155b2f176bd363097c0fddccdbce9a960e34ab5f236127f19
