@@ -1,4 +1,4 @@
-module github.com/ve7ka/trbo-bridge
+module github.com/bctrbo/trbo-bridge
 
 go 1.26.0
 

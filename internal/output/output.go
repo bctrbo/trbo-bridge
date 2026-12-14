@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/ve7ka/trbo-bridge/internal/config"
+	"github.com/bctrbo/trbo-bridge/internal/config"
 )
 
 type Envelope struct {

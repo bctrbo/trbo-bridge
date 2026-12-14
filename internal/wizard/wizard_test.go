@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ve7ka/trbo-bridge/examples"
-	"github.com/ve7ka/trbo-bridge/internal/config"
+	"github.com/bctrbo/trbo-bridge/examples"
+	"github.com/bctrbo/trbo-bridge/internal/config"
 )
 
 func script(answers string, pws ...string) (IO, *strings.Builder) {

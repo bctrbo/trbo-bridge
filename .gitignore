@@ -2,3 +2,4 @@
 /trbo-bridge
 *.secret
 *.tgz
+/CLAUDE.local.md

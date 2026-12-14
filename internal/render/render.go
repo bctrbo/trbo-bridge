@@ -12,9 +12,9 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/ve7ka/trbo-bridge/internal/config"
-	"github.com/ve7ka/trbo-bridge/internal/fetch"
-	"github.com/ve7ka/trbo-bridge/templates"
+	"github.com/bctrbo/trbo-bridge/internal/config"
+	"github.com/bctrbo/trbo-bridge/internal/fetch"
+	"github.com/bctrbo/trbo-bridge/templates"
 )
 
 // Header starts every rendered file (after the file's own comment marker).

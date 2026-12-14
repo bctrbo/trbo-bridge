@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ve7ka/trbo-bridge/internal/config"
+	"github.com/bctrbo/trbo-bridge/internal/config"
 )
 
 func TestSendWireFormat(t *testing.T) {

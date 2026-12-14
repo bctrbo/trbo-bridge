@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/ve7ka/trbo-bridge/internal/render"
-	"github.com/ve7ka/trbo-bridge/internal/state"
+	"github.com/bctrbo/trbo-bridge/internal/render"
+	"github.com/bctrbo/trbo-bridge/internal/state"
 )
 
 // Uninstall puts the machine back the way state.json says it was: units

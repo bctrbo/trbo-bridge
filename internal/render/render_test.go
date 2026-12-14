@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ve7ka/trbo-bridge/internal/config"
-	"github.com/ve7ka/trbo-bridge/internal/fetch"
+	"github.com/bctrbo/trbo-bridge/internal/config"
+	"github.com/bctrbo/trbo-bridge/internal/fetch"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files")

@@ -11,14 +11,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ve7ka/trbo-bridge/internal/abctl"
-	"github.com/ve7ka/trbo-bridge/internal/config"
-	"github.com/ve7ka/trbo-bridge/internal/fetch"
-	"github.com/ve7ka/trbo-bridge/internal/logs"
-	"github.com/ve7ka/trbo-bridge/internal/render"
-	"github.com/ve7ka/trbo-bridge/internal/state"
-	"github.com/ve7ka/trbo-bridge/internal/system"
-	"github.com/ve7ka/trbo-bridge/internal/web"
+	"github.com/bctrbo/trbo-bridge/internal/abctl"
+	"github.com/bctrbo/trbo-bridge/internal/config"
+	"github.com/bctrbo/trbo-bridge/internal/fetch"
+	"github.com/bctrbo/trbo-bridge/internal/logs"
+	"github.com/bctrbo/trbo-bridge/internal/render"
+	"github.com/bctrbo/trbo-bridge/internal/state"
+	"github.com/bctrbo/trbo-bridge/internal/system"
+	"github.com/bctrbo/trbo-bridge/internal/web"
 )
 
 // Probe holds what the checks read from.

@@ -16,11 +16,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/ve7ka/trbo-bridge/internal/config"
-	"github.com/ve7ka/trbo-bridge/internal/render"
-	"github.com/ve7ka/trbo-bridge/internal/system"
-	"github.com/ve7ka/trbo-bridge/internal/web"
-	"github.com/ve7ka/trbo-bridge/webui"
+	"github.com/bctrbo/trbo-bridge/internal/config"
+	"github.com/bctrbo/trbo-bridge/internal/render"
+	"github.com/bctrbo/trbo-bridge/internal/system"
+	"github.com/bctrbo/trbo-bridge/internal/web"
+	"github.com/bctrbo/trbo-bridge/webui"
 )
 
 // backend implements web.Backend with the same code as the CLI commands.

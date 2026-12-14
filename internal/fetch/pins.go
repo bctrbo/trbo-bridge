@@ -9,7 +9,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/ve7ka/trbo-bridge/manifest"
+	"github.com/bctrbo/trbo-bridge/manifest"
 )
 
 type Repo struct {

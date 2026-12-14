@@ -32,8 +32,16 @@ Built for BC-TRBO, and usable with any HBP/MMDVM server.
 
 ## Quick start
 
+On the node, download the program from the [latest release](https://github.com/bctrbo/trbo-bridge/releases/latest),
+check it and run the installer:
+
 ```
-sudo ./trbo-bridge install
+arch=$(dpkg --print-architecture)   # amd64 or arm64
+base=https://github.com/bctrbo/trbo-bridge/releases/latest/download
+curl -fsSLO $base/trbo-bridge-linux-$arch -O $base/SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS
+chmod +x trbo-bridge-linux-$arch
+sudo ./trbo-bridge-linux-$arch install
 ```
 
 Answer the questions, then open `https://<your node>/asl-web-ui/trbo-bridge/` after logging in to asl-web-ui.
@@ -49,9 +57,12 @@ go test ./...
 GOOS=linux GOARCH=amd64 go build ./cmd/trbo-bridge   # or GOARCH=arm64 for a Raspberry Pi
 ```
 
-Releases with prebuilt binaries are planned. Until then, build from source.
 
 ## Credits
 
 trbo-bridge downloads, but does not include, the DVSwitch `Analog_Bridge` and `MMDVM_Bridge` programs and the
 md380-emu vocoder. Design notes: [docs/SPEC.md](docs/SPEC.md). Hardware findings: [docs/M0-findings.md](docs/M0-findings.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE). The DVSwitch programs and md380-emu that trbo-bridge downloads keep their own terms.

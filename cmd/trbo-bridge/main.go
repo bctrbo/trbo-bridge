@@ -13,10 +13,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/ve7ka/trbo-bridge/internal/config"
-	"github.com/ve7ka/trbo-bridge/internal/fetch"
-	"github.com/ve7ka/trbo-bridge/internal/output"
-	"github.com/ve7ka/trbo-bridge/internal/render"
+	"github.com/bctrbo/trbo-bridge/internal/config"
+	"github.com/bctrbo/trbo-bridge/internal/fetch"
+	"github.com/bctrbo/trbo-bridge/internal/output"
+	"github.com/bctrbo/trbo-bridge/internal/render"
 )
 
 // version is set at build time: -ldflags "-X main.version=v1.2.3".

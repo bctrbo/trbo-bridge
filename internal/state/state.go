@@ -9,7 +9,7 @@ import (
 	"io/fs"
 	"time"
 
-	"github.com/ve7ka/trbo-bridge/internal/system"
+	"github.com/bctrbo/trbo-bridge/internal/system"
 )
 
 const (

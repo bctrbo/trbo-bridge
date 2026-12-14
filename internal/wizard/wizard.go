@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ve7ka/trbo-bridge/internal/config"
+	"github.com/bctrbo/trbo-bridge/internal/config"
 )
 
 // IO is where questions go and answers come from.

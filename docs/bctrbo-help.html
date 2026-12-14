@@ -70,7 +70,7 @@ footer{font-size:14px;color:var(--soft)}
       <ul class="need">
         <li>An ASL3 node on <strong>Debian 13</strong> (trixie) with <strong>asl-web-ui</strong></li>
         <li>A radio node that already works on its own, with calibrated audio levels</li>
-        <li>A 64-bit PC (amd64); Raspberry Pi support is coming</li>
+        <li>A 64-bit PC (amd64), or a Raspberry Pi 3B+ or newer on 64-bit Raspberry Pi OS (arm64) with a proper power supply</li>
         <li>The bridge's registration in <strong>Trestle</strong></li>
       </ul>
     </div>
@@ -131,9 +131,16 @@ footer{font-size:14px;color:var(--soft)}
       </li>
       <li>
         <h3>Run the installer</h3>
-        <p>Copy the <code>trbo-bridge</code> program to your node, then in a terminal on the node (SSH is fine):</p>
-        <div class="code"><pre><code>chmod +x trbo-bridge
-sudo ./trbo-bridge install</code></pre></div>
+        <p>In a terminal on the node (SSH is fine), download the program from the
+          <a href="https://github.com/bctrbo/trbo-bridge/releases/latest">latest release</a>, check it and run it:</p>
+        <div class="code"><pre><code>arch=$(dpkg --print-architecture)   # amd64 or arm64
+base=https://github.com/bctrbo/trbo-bridge/releases/latest/download
+curl -fsSLO $base/trbo-bridge-linux-$arch -O $base/SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS
+chmod +x trbo-bridge-linux-$arch
+sudo ./trbo-bridge-linux-$arch install</code></pre></div>
+        <p><code>sha256sum</code> must say <code>OK</code>. After the install the command is just
+          <code>sudo trbo-bridge</code>.</p>
         <p>It asks for the settings one at a time and checks each answer, then asks for the password twice, hidden.
           It shows a summary before saving anything.</p>
       </li>
@@ -316,7 +323,6 @@ sudo ./trbo-bridge install</code></pre></div>
       <ul class="tight">
         <li>Screenshots are in <code>images/</code>, 2× scale. They show the real page with data from the VE7CNC test
           bridge (node 1999, TG 8772 TS2).</li>
-        <li>No download link yet: add it in the "Run the installer" step once the first release is published.</li>
         <li>The repository's <code>docs/user-guide.md</code> holds the same material for GitHub. Keep the two in step.</li>
       </ul>
     </details>

@@ -22,9 +22,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/ve7ka/trbo-bridge/internal/config"
-	"github.com/ve7ka/trbo-bridge/internal/web"
-	"github.com/ve7ka/trbo-bridge/webui"
+	"github.com/bctrbo/trbo-bridge/internal/config"
+	"github.com/bctrbo/trbo-bridge/internal/web"
+	"github.com/bctrbo/trbo-bridge/webui"
 )
 
 type demo struct{ dir string }

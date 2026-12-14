@@ -13,13 +13,13 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
-	"github.com/ve7ka/trbo-bridge/examples"
-	"github.com/ve7ka/trbo-bridge/internal/config"
-	"github.com/ve7ka/trbo-bridge/internal/output"
-	"github.com/ve7ka/trbo-bridge/internal/state"
-	"github.com/ve7ka/trbo-bridge/internal/steps"
-	"github.com/ve7ka/trbo-bridge/internal/system"
-	"github.com/ve7ka/trbo-bridge/internal/wizard"
+	"github.com/bctrbo/trbo-bridge/examples"
+	"github.com/bctrbo/trbo-bridge/internal/config"
+	"github.com/bctrbo/trbo-bridge/internal/output"
+	"github.com/bctrbo/trbo-bridge/internal/state"
+	"github.com/bctrbo/trbo-bridge/internal/steps"
+	"github.com/bctrbo/trbo-bridge/internal/system"
+	"github.com/bctrbo/trbo-bridge/internal/wizard"
 )
 
 func interactive() bool { return term.IsTerminal(int(os.Stdin.Fd())) }

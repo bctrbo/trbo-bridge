@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ve7ka/trbo-bridge/internal/config"
+	"github.com/bctrbo/trbo-bridge/internal/config"
 )
 
 // Info is /tmp/ABInfo_<USRP rxPort>.json. Every value is a string in the file.

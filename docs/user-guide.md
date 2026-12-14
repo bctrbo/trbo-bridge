@@ -31,7 +31,8 @@ It runs on the same computer as your ASL3 node. You manage it from a page inside
   CTCSS and carrier detection, which have to match the radio's audio connection. ASL's tune menus
   (`simpleusb-tune-menu`, `radio-tune-menu`) do this. The bridge's audio defaults assume a calibrated node. On an
   uncalibrated node, adjusting the bridge only covers up the problem.
-- **A 64-bit PC (amd64).** Raspberry Pi (arm64) support is coming but not yet validated.
+- **A 64-bit system:** a PC (amd64) or a Raspberry Pi 3B+ or newer on 64-bit Raspberry Pi OS (arm64), such as the
+  ASL3 Pi appliance. Give a Pi a proper power supply: an under-powered Pi slows down or resets.
 - **Internet access during install.** trbo-bridge downloads the DVSwitch programs and the md380-emu vocoder, pinned to
   exact versions and checked against known hashes.
 - **The bridge's registration** with your DMR network (next section).
@@ -55,17 +56,27 @@ The bridge connects to the DMR server like a hotspot or repeater. Register it fi
 
 ## Install
 
-1. Copy the `trbo-bridge` program to your node and make it executable:
+1. In a terminal on the node (SSH is fine), download the program for your node's architecture from the
+   [latest release](https://github.com/bctrbo/trbo-bridge/releases/latest) and check it:
 
    ```
-   chmod +x trbo-bridge
+   arch=$(dpkg --print-architecture)   # amd64 or arm64
+   base=https://github.com/bctrbo/trbo-bridge/releases/latest/download
+   curl -fsSLO $base/trbo-bridge-linux-$arch -O $base/SHA256SUMS
+   sha256sum --ignore-missing -c SHA256SUMS
+   chmod +x trbo-bridge-linux-$arch
    ```
 
-2. Run the installer in a terminal on the node (SSH is fine):
+   `sha256sum` must say `OK`. A 32-bit (armhf) system is not supported.
+
+2. Run the installer:
 
    ```
-   sudo ./trbo-bridge install
+   sudo ./trbo-bridge-linux-$arch install
    ```
+
+   It installs itself as `/usr/local/sbin/trbo-bridge`, so from then on the command is `sudo trbo-bridge`, and you
+   can delete the downloaded file.
 
    The first time, it asks for the settings one at a time, checking each answer as you go. Press Enter to accept a
    value in [brackets].

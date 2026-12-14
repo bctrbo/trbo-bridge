@@ -12,7 +12,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/ve7ka/trbo-bridge/internal/config"
+	"github.com/bctrbo/trbo-bridge/internal/config"
 )
 
 type fakeBackend struct {
@@ -160,7 +160,7 @@ func TestStaticRedirectsToHTTPS(t *testing.T) {
 func TestParseSession(t *testing.T) {
 	for body, want := range map[string]string{
 		`{"user": "ve7ka", "csrf": "abc", "keep": false}`: "ve7ka",
-		`{"user": null, "hostname": "asl-node"}`:         "",
+		`{"user": null, "hostname": "asl-node"}`:          "",
 	} {
 		s, err := ParseSession(200, strings.NewReader(body))
 		if err != nil || s.User != want {

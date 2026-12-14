@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ve7ka/trbo-bridge/internal/config"
-	"github.com/ve7ka/trbo-bridge/internal/fetch"
-	"github.com/ve7ka/trbo-bridge/internal/system"
+	"github.com/bctrbo/trbo-bridge/internal/config"
+	"github.com/bctrbo/trbo-bridge/internal/fetch"
+	"github.com/bctrbo/trbo-bridge/internal/system"
 )
 
 type fake struct{ out map[string]string }

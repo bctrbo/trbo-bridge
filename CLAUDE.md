@@ -30,9 +30,10 @@ then `docs/M0-findings.md`: the findings are the hardware truth and override any
 - Every change trbo-bridge makes is recorded in `/etc/trbo-bridge/state.json`; uninstall reverses exactly that.
 - Cross-build: `GOOS=linux GOARCH=amd64|arm64 go build ./cmd/trbo-bridge`.
 
-## Test box
+## Test boxes
 
-An i5 ASL3 test box (address, user and SSH key are in `CLAUDE.local.md`, which is not committed). Trixie, ASL3 3.19,
-amd64. A DMK URIx on a real radio (simplex, usually into a dummy load) is node 1999: check it isn't keyed
-after any Asterisk restart. The bridge is installed there (node 1998, TG 8772 TS2 on BC-TRBO ng1:56001).
-Deploy: cross-build, `scp` to `~/m0/trbo-bridge`, `sudo ./trbo-bridge install`. Pi validation later (M2b).
+Details (addresses, user, SSH key) are in `CLAUDE.local.md`, which is not committed. An i5 ASL3 box (amd64)
+and a Raspberry Pi 3B+ (ASL3 appliance, arm64), both trixie with ASL3 3.19. A DMK URIx on a real radio
+(simplex, usually into a dummy load) is node 1999, on whichever box is in use: check it isn't keyed after any
+Asterisk restart. The bridge is node 1998, TG 8772 TS2 on BC-TRBO ng1:56001. Only one box may run it at a time.
+Deploy: cross-build, `scp` the binary over, `sudo ./trbo-bridge install`.
