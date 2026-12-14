@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analog bridge help</title>
+<meta name="claude:search" content="A help page for trbo-bridge, which links an AllStarLink 3 analog node to one DMR talkgroup. It walks a trustee through registering the bridge, installing it and using its web page, with screenshots of each tab, a troubleshooting table and a command reference. Reads like a product help article or setup guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--soft:light-dark(#5b4f4a,#bfaea6);--panel:light-dark(#fff4f0,#271d19);--line:light-dark(#e9c3b8,#3d2e28);--teal:light-dark(#0d7680,#4fc1c9);--claret:light-dark(#990f3d,#ff7a9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(34px,4.6vw,52px);line-height:1.05;margin:0 0 16px}
+h2{font-weight:800;font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 14px}
+h3{font-weight:800;font-size:19px;margin:26px 0 6px}
+p,li{max-width:70ch}
+a{color:var(--teal)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.lead{font-size:19px;color:var(--soft);margin:0 0 20px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.need{margin:0;padding:0;list-style:none}
+.need li{padding:8px 0 8px 28px;border-top:1px solid var(--line);position:relative}
+.need li::before{content:"";position:absolute;left:4px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--teal)}
+figure{margin:0}
+img{max-width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);box-shadow:0 10px 30px rgb(0 0 0 / .18)}
+figcaption{font-size:14px;color:var(--soft);margin-top:8px}
+nav.scroll{display:flex;gap:6px 18px;flex-wrap:nowrap;border-block:1px solid var(--line);background:var(--panel);padding-block:12px}
+nav.scroll a{flex:none;text-decoration:none;font-weight:600;color:var(--ink)}
+nav.scroll a:hover{color:var(--teal)}
+.alt{background:var(--panel)}
+.warn{border-left:5px solid var(--claret);background:var(--panel);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0;max-width:78ch}
+.warn strong{color:var(--claret)}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+ol.steps>li{counter-increment:s;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:18px 18px 16px;max-width:none}
+ol.steps>li::before{content:counter(s);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;margin-bottom:8px}
+ol.steps h3{margin-top:4px}
+ul.tight{padding-left:20px}ul.tight li{margin:4px 0}
+.code{position:relative;margin:12px 0}
+pre{overflow-x:auto;background:light-dark(#1a1817,#0f0b09);color:#f3e9e4;padding:14px 16px;border-radius:8px;margin:0;font-size:14.5px}
+code{overflow-wrap:anywhere;font-size:.92em}
+.copy{position:absolute;top:8px;right:8px;min-height:32px;padding:4px 12px;border-radius:6px;border:1px solid #5b4f4a;background:#271d19;color:#f3e9e4;font:600 13px "Libre Franklin",sans-serif;cursor:pointer}
+.tabs{display:grid;grid-template-columns:minmax(0,1fr);gap:36px}
+.tab{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:860px){.tab{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:800}
+.scrollx{overflow-x:auto}
+details{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+summary{font-weight:800;cursor:pointer;min-height:28px}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:800}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap hero">
+    <div>
+      <h1>Bridge your analog node to a BC-TRBO talkgroup</h1>
+      <p class="lead">trbo-bridge links an AllStarLink 3 repeater or simplex node to one DMR talkgroup. Register it in
+        Trestle, run one installer on your node, then manage it from a page inside asl-web-ui.</p>
+      <ul class="need">
+        <li>An ASL3 node on <strong>Debian 13</strong> (trixie) with <strong>asl-web-ui</strong></li>
+        <li>A radio node that already works on its own</li>
+        <li>A 64-bit PC (amd64); Raspberry Pi support is coming</li>
+        <li>The bridge's registration in <strong>Trestle</strong></li>
+      </ul>
+    </div>
+    <figure>
+      <img src="images/status.png" width="2560" height="1800" alt="The trbo-bridge Status tab: logged in to ng1.bctrbo.net, linked to the radio node, running on TG 8772 slot 2, with the last call each way and all five services running.">
+      <figcaption>The bridge's Status tab, inside asl-web-ui.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="scroll band" aria-label="Sections">
+  <a href="#before">Before you start</a>
+  <a href="#setup">Set up</a>
+  <a href="#page">The web page</a>
+  <a href="#trouble">Troubleshooting</a>
+  <a href="#cli">Command line</a>
+  <a href="#changes">What it changes</a>
+</nav>
+
+<section id="before" class="band">
+  <div class="wrap">
+    <h2>Before you start</h2>
+    <ul class="tight">
+      <li><strong>Debian 13 or newer, with asl-web-ui.</strong> The standard ASL3 install
+        (<code>sudo apt install asl3 asl-web-ui</code>) and the ASL3 appliance images include it. If your node
+        lacks it, run <code>sudo apt install asl-web-ui</code>. Debian 12 (bookworm) is not supported, because
+        asl-web-ui is only published for Debian 13. ASL documents how to upgrade a node.</li>
+      <li><strong>Your radio node keeps its settings.</strong> trbo-bridge adds its own private node and links it to
+        yours. It never edits your radio node's configuration.</li>
+      <li><strong>Internet access during install.</strong> The installer downloads the DVSwitch programs and the
+        md380-emu vocoder, pinned to exact versions and checked against known hashes.</li>
+      <li><strong>Calls show the bridge's radio ID.</strong> Nobody on the analog side has a DMR ID, so calls from
+        the analog side appear on BC-TRBO with the bridge's own radio ID and callsign.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="setup" class="band alt">
+  <div class="wrap">
+    <h2>Set up in three steps</h2>
+    <ol class="steps">
+      <li>
+        <h3>Register in Trestle</h3>
+        <p>Add the bridge in Trestle as an <strong>analog bridge</strong> repeater. Trestle then shows the details
+          the installer asks for:</p>
+        <ul class="tight">
+          <li>Master address and Master UDP port</li>
+          <li>Radio ID and Colour code</li>
+          <li>Talkgroup and Slot</li>
+          <li>Password</li>
+        </ul>
+        <p>The analog bridge type locks the bridge to its one talkgroup and slot on the server.</p>
+      </li>
+      <li>
+        <h3>Run the installer</h3>
+        <p>Copy the <code>trbo-bridge</code> program to your node, then in a terminal on the node (SSH is fine):</p>
+        <div class="code"><pre><code>chmod +x trbo-bridge
+sudo ./trbo-bridge install</code></pre></div>
+        <p>It asks for the settings one at a time and checks each answer, then asks for the password twice, hidden.
+          It shows a summary before saving anything.</p>
+      </li>
+      <li>
+        <h3>Open the web page</h3>
+        <p>Log in to asl-web-ui, then open:</p>
+        <div class="code"><pre><code>https://&lt;your node&gt;/asl-web-ui/trbo-bridge/</code></pre></div>
+        <p>Your account must be in the <code>asl-web-ui</code> group, which is the same rule asl-web-ui itself applies.</p>
+      </li>
+    </ol>
+
+    <h3>What the installer asks</h3>
+    <div class="scrollx">
+      <table class="stack">
+        <thead><tr><th>Question</th><th>Answer with</th></tr></thead>
+        <tbody>
+          <tr><td>Callsign</td><td>The bridge's callsign.</td></tr>
+          <tr><td>Radio ID</td><td>Trestle's Radio ID.</td></tr>
+          <tr><td>Source ID</td><td>Asked only if the radio ID is longer than a DMR ID (a 9-digit ID with SSID): the 7-digit ID that analog calls should show.</td></tr>
+          <tr><td>Location, Description</td><td>Free text, shown to the network.</td></tr>
+          <tr><td>DMR server address, UDP port</td><td>Trestle's Master address and Master UDP port.</td></tr>
+          <tr><td>Talkgroup, Timeslot, Colour code</td><td>As in Trestle.</td></tr>
+          <tr><td>Hang time on the DMR side</td><td>Press Enter for 2500 ms.</td></tr>
+          <tr><td>Your ASL radio node</td><td>Your repeater or simplex node's number. It must exist on this server.</td></tr>
+          <tr><td>Private node for the bridge</td><td>Press Enter for the suggested free number (1998 by default).</td></tr>
+          <tr><td>Server password</td><td>Trestle's Password, typed twice.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="warn"><strong>Asterisk restarts once during install,</strong> so your node is off the air for a few
+      seconds. Afterwards, key up and listen. If your radio node's COS is stuck or floating (radio off, COR not
+      wired), the bridge sends it to the talkgroup; the installer warns you if it sees a signal on the radio's input.</p>
+
+    <p>The installer ends by checking that the bridge logged in to BC-TRBO and linked to your node:</p>
+    <div class="code"><pre><code>  verify   checked  md380-emu listening; logged in to ng1.bctrbo.net; node 1998 linked to 1999
+  warning: web page: https://&lt;this host&gt;/asl-web-ui/trbo-bridge/ (log in to asl-web-ui)</code></pre></div>
+    <p>Running the installer again is safe: it only redoes what is missing or changed.</p>
+  </div>
+</section>
+
+<section id="page" class="band">
+  <div class="wrap">
+    <h2>Using the web page</h2>
+    <p>The page refreshes every 2 seconds, and stops after 10 minutes without mouse or keyboard activity so an open
+      tab doesn't keep your login alive. Click <strong>Resume</strong> to carry on.</p>
+    <div class="tabs">
+      <div class="tab">
+        <div>
+          <h3>Status</h3>
+          <ul class="tight">
+            <li><strong>DMR server</strong>: logged in to BC-TRBO, and since when.</li>
+            <li><strong>AllStarLink</strong>: linked to your radio node; whether the radio is receiving now.</li>
+            <li><strong>Running</strong>: talkgroup, slot and audio levels in use. Unsaved live changes are listed with a <strong>Keep these (save)</strong> button.</li>
+            <li><strong>Last calls</strong>: the last transmission each way, with time, source ID, talkgroup, length and packet loss.</li>
+            <li><strong>Services</strong>: the five parts of the bridge, green when running.</li>
+            <li><strong>Patch</strong>: mute either direction (temporary, a restart clears it), or disconnect and reconnect the link to your radio node.</li>
+          </ul>
+        </div>
+        <figure><img src="images/status.png" width="2560" height="1800" alt="Status tab with server, AllStarLink, running settings, last calls, services and patch controls."></figure>
+      </div>
+      <div class="tab">
+        <div>
+          <h3>Talkgroup &amp; audio</h3>
+          <p>Changes here take effect immediately, with no restart, so you can adjust while someone talks.</p>
+          <ul class="tight">
+            <li><strong>Analog → DMR</strong>: how your users sound on BC-TRBO.</li>
+            <li><strong>DMR → analog</strong>: how BC-TRBO sounds on your radio.</li>
+            <li>The defaults (1.40 and 3.00) were set by ear on BC-TRBO.</li>
+            <li><strong>Save audio</strong> keeps the levels; <strong>Back to saved</strong> undoes. Unsaved changes are lost on restart.</li>
+          </ul>
+        </div>
+        <figure><img src="images/audio.png" width="2560" height="1120" alt="Talkgroup and audio tab with the talkgroup box, a gain slider for each direction, AGC settings and Save buttons."></figure>
+      </div>
+      <div class="tab">
+        <div>
+          <h3>Settings</h3>
+          <p>Identity, DMR server, password, slot and timing, and AllStarLink nodes. <strong>Save and apply</strong>
+            restarts the affected parts of the bridge, which drops a call in progress; changing a node number also
+            restarts Asterisk. The password is never shown: enter a new one twice to replace it.</p>
+        </div>
+        <figure><img src="images/settings.png" width="2560" height="2120" alt="Settings tab with forms for identity, DMR server, server password, slot and timing, and AllStarLink nodes."></figure>
+      </div>
+      <div class="tab">
+        <div>
+          <h3>Logs &amp; checks</h3>
+          <ul class="tight">
+            <li><strong>Checks</strong> run every health check, each with a suggested fix if something's wrong.</li>
+            <li><strong>Download bridge.yaml</strong> saves a backup of your settings. It does not contain the password.</li>
+            <li><strong>Logs</strong> shows recent lines from the server link, Analog_Bridge, the vocoder and Asterisk, with the password removed.</li>
+          </ul>
+        </div>
+        <figure><img src="images/logs.png" width="2560" height="2360" alt="Logs and checks tab: every health check green, and recent MMDVM_Bridge log lines below."></figure>
+      </div>
+      <div class="tab">
+        <div>
+          <h3>Signed out</h3>
+          <p>Without an asl-web-ui login, the page hides everything. Open asl-web-ui, log in, then reload the page.</p>
+        </div>
+        <figure><img src="images/signed-out.png" width="2560" height="320" alt="The page signed out: a message asking you to log in to asl-web-ui, then reload."></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="trouble" class="band alt">
+  <div class="wrap">
+    <h2>Troubleshooting</h2>
+    <p>Start with <strong>Logs &amp; checks → Run checks</strong>, or <code>sudo trbo-bridge doctor</code> on the node.</p>
+    <div class="scrollx">
+      <table class="stack">
+        <thead><tr><th>You see</th><th>It means</th><th>Do this</th></tr></thead>
+        <tbody>
+          <tr><td>Server: Rejected</td><td>BC-TRBO refused the login.</td><td>Check the Radio ID and password against Trestle. Replace the password under Settings.</td></tr>
+          <tr><td>Server: No reply</td><td>Nothing came back for about 2 minutes.</td><td>Check the Master address and UDP port, and that outgoing UDP isn't blocked.</td></tr>
+          <tr><td>Server: No reply yet</td><td>The bridge just restarted.</td><td>Wait 30 seconds.</td></tr>
+          <tr><td>AllStarLink: Not linked</td><td>The bridge node isn't linked to your radio node.</td><td>Press Connect on the Status tab.</td></tr>
+          <tr><td>Radio receiving with nobody talking</td><td>COS is stuck or floating on your radio node.</td><td>Fix it in your node's own settings (<code>simpleusb.conf</code>).</td></tr>
+          <tr><td>Talkgroup lock warning</td><td>The server sent a talkgroup or slot other than the bridge's, and your radio transmitted it.</td><td>Check the bridge is set up in Trestle as an analog bridge, locked to its talkgroup.</td></tr>
+          <tr><td>Log in to asl-web-ui first</td><td>Not logged in, or your account isn't in the <code>asl-web-ui</code> group.</td><td>Log in to asl-web-ui, then reload.</td></tr>
+          <tr><td>Cannot check your asl-web-ui login</td><td>asl-web-ui isn't answering, or an upgrade changed it. The page refuses everyone until it's fixed.</td><td>Run <code>systemctl status asl-web-ui</code>, then check for a trbo-bridge update.</td></tr>
+          <tr><td>Clock not NTP-synchronised</td><td>The node's clock isn't synchronised.</td><td>Point <code>systemd-timesyncd</code> at a working server such as <code>pool.ntp.org</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="cli" class="band">
+  <div class="wrap">
+    <h2>Command line</h2>
+    <p>Everything on the web page also works from a terminal on the node. Add <code>--json</code> to any command for scripts.</p>
+    <div class="scrollx">
+      <table class="stack">
+        <thead><tr><th>Command</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><td><code>trbo-bridge status</code></td><td>The Status tab, as text.</td></tr>
+          <tr><td><code>sudo trbo-bridge doctor</code></td><td>Every check, with fixes. Exits 2 if anything failed.</td></tr>
+          <tr><td><code>sudo trbo-bridge logs mmdvm -n 50</code></td><td>Recent log lines: <code>mmdvm</code>, <code>analog</code>, <code>emulator</code> or <code>asterisk</code>.</td></tr>
+          <tr><td><code>sudo trbo-bridge configure</code></td><td>Asks the install questions again with your current answers, then applies.</td></tr>
+          <tr><td><code>sudo trbo-bridge set audio.to_analog.gain=2.5 --live</code></td><td>Change audio or talkgroup on the running bridge, not saved. Add <code>--save</code> to keep it.</td></tr>
+          <tr><td><code>trbo-bridge mute both</code></td><td>Mute live: <code>usrp</code> mutes DMR → analog, <code>tlv</code> mutes analog → DMR, <code>off</code> unmutes.</td></tr>
+          <tr><td><code>sudo trbo-bridge uninstall</code></td><td>Remove the bridge and restore everything it changed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="changes" class="band alt">
+  <div class="wrap">
+    <h2>What it changes on your node</h2>
+    <p>Everything is recorded in <code>/etc/trbo-bridge/state.json</code>, and uninstall reverses exactly that.</p>
+    <ul class="tight">
+      <li><strong>Its own files</strong>:
+        <ul class="tight">
+          <li>The DVSwitch programs and the vocoder in <code>/opt</code>.</li>
+          <li><code>/usr/local/sbin/trbo-bridge</code>.</li>
+          <li>Five <code>trbo-*</code> services.</li>
+          <li>A firewall table that keeps the bridge's internal ports off the network.</li>
+        </ul>
+      </li>
+      <li><strong>ASL</strong>:
+        <ul class="tight">
+          <li>The bridge node goes in <code>/etc/asterisk/custom/rpt/trbo-bridge.conf</code>.</li>
+          <li>The only edit to an ASL file is one marked line in <code>modules.conf</code> that loads
+            <code>chan_usrp</code>. It is backed up and restored exactly on uninstall.</li>
+        </ul>
+      </li>
+      <li><strong>Apache</strong>: one file of its own, enabled with <code>a2enconf</code>. asl-web-ui is not modified.</li>
+      <li><strong>The server password</strong> is stored only in root-only files. It never appears in settings files,
+        logs, the web page or <code>--json</code> output.</li>
+    </ul>
+    <p><code>sudo trbo-bridge uninstall</code> keeps your settings and password in <code>/etc/trbo-bridge</code>, so a
+      reinstall needs no questions; add <code>--purge</code> to remove them too.</p>
+
+    <details>
+      <summary>Notes for the BC-TRBO web team</summary>
+      <ul class="tight">
+        <li>Screenshots are in <code>images/</code>, 2× scale. They show the real page with data from the VE7CNC test
+          bridge (node 1999, TG 8772 TS2).</li>
+        <li>No download link yet: add it in the "Run the installer" step once the first release is published.</li>
+        <li>The repository's <code>docs/user-guide.md</code> holds the same material for GitHub. Keep the two in step.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">trbo-bridge downloads, but does not include, the DVSwitch Analog_Bridge and MMDVM_Bridge programs
+    and the md380-emu vocoder.</div>
+</footer>
+
+<script>
+{
+  for (const box of document.querySelectorAll(".code")) {
+    const b = document.createElement("button");
+    b.className = "copy"; b.type = "button"; b.textContent = "Copy";
+    b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(box.querySelector("code").textContent); b.textContent = "Copied"; }
+      catch (_) { b.textContent = "Select and copy"; }
+      setTimeout(() => { b.textContent = "Copy"; }, 1800);
+    });
+    box.append(b);
+  }
+}
+</script>
+</body>
+</html>
