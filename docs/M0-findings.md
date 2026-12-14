@@ -414,3 +414,33 @@ call watch also shows it at −35 to −37 LUFS.
   - 3027004: 1.50 / 1.12 / 0.95 kHz, URIx −19.3 dBFS. Quiet at its source: fix its mic gain, not the bridge.
 - The page's audio tab showed values from when it was opened. "Save audio" then wrote a stale gain (3) over a
   live 2.0 set from the CLI. The page needs to follow the running values.
+
+## M2b: Raspberry Pi 3B+ (arm64), 2026-12-13
+
+ASL3 Pi appliance image, Debian 13 trixie, arm64, ASL3 3.19, `apt dist-upgrade`d (kernel 6.18.65+rpt-rpi-v8).
+The same URIx and radio were moved over from the i5. Node 1999 was set to match the i5 (duplex 0, carrierfrom
+usbinvert, Rx 365, Tx A 650).
+
+- **Binaries.** All pinned hashes match. Analog_Bridge.arm64 and MMDVM_Bridge.arm64 are aarch64 PIE, and `ldd`
+  resolves everything. **`RemoteCommand.arm64` is a 32-bit armhf binary** (`/lib/ld-linux-armhf.so.3`) and fails
+  with "required file not found" on a pure arm64 system. trbo-bridge never ran it, so it is no longer fetched,
+  and installs that have it give it back.
+- **md380-emu.** The arm64 deb holds the same `md380-emu` as amd64 (32-bit ARM, static) plus its own static
+  aarch64 `qemu-arm-static`. Started the same way, it listens on UDP 2470. CPU: about 3 s total over 9½ minutes
+  that included about 23 s of calls, so at most about 13 % of one A53 core during a call. Asterisk alone uses
+  about 14 % of a core all the time. During calls the system stayed 59–91 % idle.
+- **Calls.** DMR→analog: 5 calls with 0 % loss (5 % at the start of the first). Analog→DMR: 6.6 s, 111 frames.
+  The test tone at Tx A 650 measured 3.02 kHz on the Airspy (2.91 on the i5). The user reports the audio fine
+  both ways.
+- **Install, rerun, uninstall, reinstall.** All clean. Uninstall removed 19 files, restored `modules.conf`
+  byte-identical, and kept `/etc/trbo-bridge`. The reinstall needed no questions. Doctor reported 16 checks ok.
+- **Found on the Pi and fixed:**
+  - An Apache upgraded by apt but not restarted exits on a graceful reload. Install now restarts it once.
+  - asl-web-ui is socket-activated, and its first answer took about 8 s. The timeouts went from 3 s to 15 s.
+- **Harmless, not trbo-bridge:**
+  - The Pi has no RTC, so the clock jumps when NTP syncs at boot. MMDVM_Bridge then logs one "Connection to the
+    master has timed out" and logs in again within 10 s.
+  - On a weak USB supply the Pi browned out (`vcgencmd get_throttled` 0x50005) and once reset. It was fixed with
+    a proper supply and cable.
+  - At full load a bare 3B+ reaches its 60 °C soft limit and slows to 1.2 GHz. A call is nowhere near full
+    load.

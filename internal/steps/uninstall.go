@@ -45,25 +45,17 @@ func Uninstall(e *Env, purge bool) ([]Result, error) {
 				return results, err
 			}
 			restored = append(restored, p)
-		case f.Backup != "":
-			data, err := e.Sys.ReadFile(f.Backup)
+		default:
+			r, err := e.release(p)
 			if err != nil {
 				add("files", "failed", err.Error())
-				return results, fmt.Errorf("restoring %s: %w", p, err)
-			}
-			st, err := os.Stat(e.Sys.P(f.Backup))
-			if err != nil {
 				return results, err
 			}
-			if err := e.Sys.WriteFile(p, data, st.Mode().Perm(), f.Owner); err != nil {
-				return results, err
+			if r {
+				restored = append(restored, p)
+			} else {
+				removed = append(removed, p)
 			}
-			restored = append(restored, p)
-		default:
-			if err := e.Sys.Remove(p); err != nil {
-				return results, err
-			}
-			removed = append(removed, p)
 		}
 		delete(e.State.Files, p)
 		if err := e.State.Save(e.Sys); err != nil {

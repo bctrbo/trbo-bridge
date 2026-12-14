@@ -439,3 +439,41 @@ func TestInstallRestartsApacheStoppedByReload(t *testing.T) {
 		t.Errorf("Apache not restarted after it stopped on reload: down=%v calls=%v", h.box.apacheDown, h.box.calls)
 	}
 }
+
+// A binary an earlier version pinned (RemoteCommand) and this one does not is
+// given back on the next install: removed, or the original restored.
+func TestInstallDropsUnpinnedBinary(t *testing.T) {
+	for _, hadOriginal := range []bool{false, true} {
+		h := newHarness(t)
+		const rc = "/opt/MMDVM_Bridge/RemoteCommand"
+		if hadOriginal {
+			os.MkdirAll(h.sys.P("/opt/MMDVM_Bridge"), 0o755)
+			os.WriteFile(h.sys.P(rc), []byte("trustee's own RemoteCommand"), 0o755)
+		}
+		if res, err := Run(h.env(), InstallSteps()); err != nil {
+			t.Fatalf("install: %v\n%+v", err, res)
+		}
+		h.pins.Files = h.pins.Files[:2] // RemoteCommand no longer pinned
+		e := h.env()
+		res, err := Run(e, InstallSteps())
+		if err != nil {
+			t.Fatalf("rerun: %v\n%+v", err, res)
+		}
+		if st := statuses(res); st["binaries"] != "applied" {
+			t.Errorf("binaries: %s", st["binaries"])
+		}
+		data, err := h.sys.ReadFile(rc)
+		switch {
+		case hadOriginal && string(data) != "trustee's own RemoteCommand":
+			t.Errorf("original not restored: %q %v", data, err)
+		case !hadOriginal && h.sys.Exists(rc):
+			t.Error("unpinned RemoteCommand not removed")
+		}
+		if st, _ := state.Load(h.sys); st.Files[rc].Kind != "" {
+			t.Error("RemoteCommand still recorded in state")
+		}
+		if res, _ := Run(h.env(), InstallSteps()); statuses(res)["binaries"] != "done" {
+			t.Errorf("third run: binaries %s", statuses(res)["binaries"])
+		}
+	}
+}

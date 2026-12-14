@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/ve7ka/trbo-bridge/internal/abctl"
+	"github.com/ve7ka/trbo-bridge/internal/fetch"
 	"github.com/ve7ka/trbo-bridge/internal/logs"
 	"github.com/ve7ka/trbo-bridge/internal/render"
 	"github.com/ve7ka/trbo-bridge/internal/state"
@@ -189,7 +190,10 @@ func Packages() Step {
 
 // ---------------------------------------------------------------- binaries
 
-// Binaries fetches Analog_Bridge, MMDVM_Bridge and RemoteCommand, pinned.
+// Binaries fetches Analog_Bridge and MMDVM_Bridge, pinned. A binary an
+// earlier version installed there and no longer pins is given back: the
+// original restored if there was one, else removed (RemoteCommand, which
+// was pinned until 2026-12).
 func Binaries() Step {
 	return Step{
 		Name: "binaries",
@@ -208,10 +212,18 @@ func Binaries() Step {
 					stale = append(stale, f.Install)
 				}
 			}
-			if len(stale) == 0 {
+			old := e.unpinnedBinaries(files)
+			if len(stale) == 0 && len(old) == 0 {
 				return true, fmt.Sprintf("%d pinned DVSwitch binaries", len(files)), nil
 			}
-			return false, "to fetch: " + strings.Join(stale, ", "), nil
+			var todo []string
+			if len(stale) > 0 {
+				todo = append(todo, "to fetch: "+strings.Join(stale, ", "))
+			}
+			if len(old) > 0 {
+				todo = append(todo, "no longer used: "+strings.Join(old, ", "))
+			}
+			return false, strings.Join(todo, "; "), nil
 		},
 		Apply: func(e *Env) error {
 			files, _, err := e.Pins.ForArch(e.Arch)
@@ -235,6 +247,12 @@ func Binaries() Step {
 				} else {
 					e.markRestart(render.SvcMMDVM)
 				}
+			}
+			for _, p := range e.unpinnedBinaries(files) {
+				if _, err := e.release(p); err != nil {
+					return err
+				}
+				e.logf("removed %s (no longer used)", p)
 			}
 			return nil
 		},
@@ -275,6 +293,51 @@ func Program() Step {
 
 // writeOwned writes a file trbo-bridge owns, backing up anything foreign
 // that was there and recording it in state.
+// unpinnedBinaries lists binaries trbo-bridge installed in the DVSwitch
+// directories that are not pinned for this arch any more.
+func (e *Env) unpinnedBinaries(pinned []fetch.File) []string {
+	dirs, keep := map[string]bool{}, map[string]bool{}
+	for _, f := range e.Pins.Files {
+		dirs[path.Dir(f.Install)] = true
+	}
+	for _, f := range pinned {
+		keep[f.Install] = true
+	}
+	var out []string
+	for p, rec := range e.State.Files {
+		if rec.Kind == "binary" && dirs[path.Dir(p)] && !keep[p] {
+			out = append(out, p)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// release gives back a file trbo-bridge wrote (not an edited one): the
+// original is restored if there was one, else the file is removed. Its state
+// record goes. restored reports which.
+func (e *Env) release(p string) (restored bool, err error) {
+	f := e.State.Files[p]
+	if f.Backup != "" {
+		data, err := e.Sys.ReadFile(f.Backup)
+		if err != nil {
+			return false, fmt.Errorf("restoring %s: %w", p, err)
+		}
+		st, err := os.Stat(e.Sys.P(f.Backup))
+		if err != nil {
+			return false, err
+		}
+		if err := e.Sys.WriteFile(p, data, st.Mode().Perm(), f.Owner); err != nil {
+			return false, err
+		}
+		restored = true
+	} else if err := e.Sys.Remove(p); err != nil {
+		return false, err
+	}
+	delete(e.State.Files, p)
+	return restored, nil
+}
+
 func (e *Env) writeOwned(p string, data []byte, mode os.FileMode, owner, kind string) error {
 	rec, known := e.State.Files[p]
 	if !known && e.Sys.Exists(p) {

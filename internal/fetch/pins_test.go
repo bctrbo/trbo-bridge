@@ -17,8 +17,8 @@ func TestLoadPins(t *testing.T) {
 				n++
 			}
 		}
-		if n != 3 {
-			t.Errorf("%s: want 3 DVSwitch files, got %d", arch, n)
+		if n != 2 { // Analog_Bridge, MMDVM_Bridge
+			t.Errorf("%s: want 2 DVSwitch files, got %d", arch, n)
 		}
 	}
 	u := p.URL(p.Files[0])

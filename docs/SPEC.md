@@ -79,8 +79,10 @@ Pinned at the `bookworm` branch HEAD as of 2026-12-13:
 | `opt/Analog_Bridge/Analog_Bridge.amd64` | `f632733ed688b43e5f5c14c4371af1fa622cde836960e431d76e9d872c576fc9` |
 | `opt/MMDVM_Bridge/MMDVM_Bridge.arm64` | `b45741293a45880dccb7e960304b99a7ccbad176b30960c96be2c467a38ac9f3` |
 | `opt/MMDVM_Bridge/MMDVM_Bridge.amd64` | `afc4c7f30ac3376afb195b71facfab102fcda5c7b3d0b5e03e42cfad69e7b380` |
-| `opt/MMDVM_Bridge/RemoteCommand.arm64` | `922617dd93380c81b17d8b712b2efa42b89ffd36ef956537f8dc94ed4889af71` |
-| `opt/MMDVM_Bridge/RemoteCommand.amd64` | `a13a0fcf7b20482c4269d3c519706b071138b2491639441b2bb253f3e63b9648` |
+
+`RemoteCommand` is not fetched (removed 2026-12-13). trbo-bridge talks to the bridges itself, and
+upstream's `RemoteCommand.arm64` is a 32-bit armhf binary that cannot run on an arm64 system. An install
+that already has it gives it back on its next run.
 
 Fetch as `https://raw.githubusercontent.com/DVSwitch/<repo>/<commit>/<path>`. Install to
 `/opt/Analog_Bridge/Analog_Bridge` and `/opt/MMDVM_Bridge/MMDVM_Bridge`, the paths their configs
