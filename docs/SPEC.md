@@ -152,7 +152,7 @@ server:                       # MMDVM_Bridge [DMR Network]
   jitter: 360
 talkgroup:
   tg: 3027xxx                # Analog_Bridge txTg
-  slot: 2                    # Analog_Bridge txTs; MMDVM_Bridge Slot1/Slot2
+  slot: 2                    # always 2 (2026-12-30): with Duplex=0 MMDVM_Bridge drops TS1; not asked, 1 is refused
   color_code: 1
   min_tx_ms: 2500            # Analog_Bridge minTxTimeMS (hang)
 audio:
@@ -204,7 +204,7 @@ server. Each side has its own job:
   in **Trestle**, restricted to the same talkgroup and slot, so hblink3 only accepts and sends that one.
 - Both must match. trbo-bridge can't read the server side; `doctor` checks the inbound talkgroup and slot
   after a test call.
-- MMDVM_Bridge enables only the configured slot (`Slot1`/`Slot2`); `DVSwitch.ini` keeps `exportTG = 0`.
+- MMDVM_Bridge enables only TS2 (`Slot1=0`, `Slot2=1`); `DVSwitch.ini` keeps `exportTG = 0`.
 - First test: **TG 8772, TS 2**.
 - **M0 result:** BC-TRBO's current "MMDVM" repeater type does **not** restrict what the master sends:
   TG 103027 TS2 reached the radio. The DVSwitch binaries can't lock it either: `DVSwitch.ini exportTG`
@@ -382,7 +382,7 @@ asl-web-ui, so appliance boxes qualify. It exists for trixie only, hence Debian 
 **Pages:**
 - **Status:** services, server login, last calls each way, vocoder, ASL link, radio COS.
 - **Server:** address, port, password (replace only, never shown), local port, jitter.
-- **Talkgroup:** TG, slot, hang time.
+- **Talkgroup:** TG, colour code, hang time.
 - **Audio:** analog to DMR (mode, gain) and DMR to analog (mode, gain, AGC). Sliders take effect
   live, with a Save button.
 - **Identity:** callsign, radio ID, source ID, location, description.

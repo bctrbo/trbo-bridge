@@ -98,8 +98,10 @@ func (c Config) Validate() error {
 	if c.Talkgroup.TG < 1 || c.Talkgroup.TG > 16777215 {
 		add("talkgroup.tg", "must be 1–16777215, got %d", c.Talkgroup.TG)
 	}
-	if c.Talkgroup.Slot != 1 && c.Talkgroup.Slot != 2 {
-		add("talkgroup.slot", "must be 1 or 2, got %d", c.Talkgroup.Slot)
+	if c.Talkgroup.Slot != Slot {
+		add("talkgroup.slot", "must be %d, got %d: MMDVM_Bridge silently drops everything on TS1. "+
+			"Run `trbo-bridge set talkgroup.slot=2`, `trbo-bridge apply`, and set the bridge to TS2 on the server",
+			Slot, c.Talkgroup.Slot)
 	}
 	if c.Talkgroup.ColorCode < 0 || c.Talkgroup.ColorCode > 15 {
 		add("talkgroup.color_code", "must be 0–15, got %d", c.Talkgroup.ColorCode)

@@ -83,6 +83,7 @@ func TestValidateCatches(t *testing.T) {
 		{"server.port", func(c *Config) { c.Server.Port = 70000 }},
 		{"server.local_port", func(c *Config) { c.Server.LocalPort = 31100 }},
 		{"talkgroup.slot", func(c *Config) { c.Talkgroup.Slot = 3 }},
+		{"talkgroup.slot", func(c *Config) { c.Talkgroup.Slot = 1 }}, // MMDVM_Bridge drops TS1
 		{"talkgroup.color_code", func(c *Config) { c.Talkgroup.ColorCode = 16 }},
 		{"talkgroup.min_tx_ms", func(c *Config) { c.Talkgroup.MinTxMS = 20000 }},
 		{"audio.to_dmr.mode", func(c *Config) { c.Audio.ToDMR.Mode = "AUDIO_USE_AGC" }},

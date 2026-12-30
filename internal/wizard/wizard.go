@@ -140,10 +140,9 @@ func fields() []field {
 		intField("server.port", "DMR server UDP port", "The server's port for this bridge (BC-TRBO: \"Master UDP port\").",
 			func(c *config.Config) *int { return &c.Server.Port }),
 		intField("talkgroup.tg", "Talkgroup", "The one network talkgroup this bridge carries. Lock the bridge to the same\n"+
-			"talkgroup and slot on the server: the bridge relays whatever the server sends it.",
+			"talkgroup, on TS2, on the server: the bridge relays whatever the server sends it.\n"+
+			"(The bridge always uses TS2; on BC-TRBO, radios can still use the talkgroup on TS1.)",
 			func(c *config.Config) *int { return &c.Talkgroup.TG }),
-		intField("talkgroup.slot", "Timeslot (1 or 2)", "",
-			func(c *config.Config) *int { return &c.Talkgroup.Slot }),
 		intField("talkgroup.color_code", "Colour code", "",
 			func(c *config.Config) *int { return &c.Talkgroup.ColorCode }),
 		intField("talkgroup.min_tx_ms", "Hang time on the DMR side (ms)", "Minimum DMR transmission after the analog side unkeys.",
@@ -252,6 +251,7 @@ func keyErrors(c config.Config, key string) []string {
 func Run(w IO, start config.Config, h Hints, fresh bool) (*Result, error) {
 	c := start
 	orig := start
+	c.Talkgroup.Slot = config.Slot // not asked: the only one that works
 	section := ""
 	var asked []field
 	for _, f := range fields() {
@@ -369,6 +369,9 @@ func Run(w IO, start config.Config, h Hints, fresh bool) (*Result, error) {
 		if fresh || f.get(&c) != f.get(&orig) {
 			res.Changes = append(res.Changes, config.KV{Key: f.key, Value: f.yaml(&c)})
 		}
+	}
+	if c.Talkgroup.Slot != orig.Talkgroup.Slot {
+		res.Changes = append(res.Changes, config.KV{Key: "talkgroup.slot", Value: strconv.Itoa(c.Talkgroup.Slot)})
 	}
 	if c.Identity.SourceID == 0 && orig.Identity.SourceID != 0 {
 		res.Changes = append(res.Changes, config.KV{Key: "identity.source_id", Value: "0"})

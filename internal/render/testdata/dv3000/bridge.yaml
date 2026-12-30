@@ -11,7 +11,7 @@ server:
   local_port: 62040
 talkgroup:
   tg: 91
-  slot: 1
+  slot: 2
   color_code: 7
   min_tx_ms: 0
 audio:

@@ -124,7 +124,7 @@ footer{font-size:14px;color:var(--soft)}
         <ul class="tight">
           <li>Master address and Master UDP port</li>
           <li>Radio ID and Colour code</li>
-          <li>Talkgroup and Slot</li>
+          <li>Talkgroup</li>
           <li>Password</li>
         </ul>
         <p>The analog bridge type locks the bridge to its one talkgroup and slot on the server.</p>
@@ -162,7 +162,7 @@ sudo ./trbo-bridge-linux-$arch install</code></pre></div>
           <tr><td>Source ID</td><td>Asked only if the radio ID is longer than a DMR ID (a 9-digit ID with SSID): the 7-digit ID that analog calls should show.</td></tr>
           <tr><td>Location, Description</td><td>Free text, shown to the network.</td></tr>
           <tr><td>DMR server address, UDP port</td><td>Trestle's Master address and Master UDP port.</td></tr>
-          <tr><td>Talkgroup, Timeslot, Colour code</td><td>As in Trestle.</td></tr>
+          <tr><td>Talkgroup, Colour code</td><td>As in Trestle.</td></tr>
           <tr><td>Hang time on the DMR side</td><td>Press Enter for 2500 ms.</td></tr>
           <tr><td>Your ASL radio node</td><td>Your repeater or simplex node's number. It must exist on this server.</td></tr>
           <tr><td>Private node for the bridge</td><td>Press Enter for the suggested free number (1998 by default).</td></tr>
@@ -231,11 +231,11 @@ sudo ./trbo-bridge-linux-$arch install</code></pre></div>
       <div class="tab">
         <div>
           <h3>Settings</h3>
-          <p>Identity, DMR server, password, slot and timing, and AllStarLink nodes. <strong>Save and apply</strong>
+          <p>Identity, DMR server, password, colour code and timing, and AllStarLink nodes. <strong>Save and apply</strong>
             restarts the affected parts of the bridge, which drops a call in progress; changing a node number also
             restarts Asterisk. The password is never shown: enter a new one twice to replace it.</p>
         </div>
-        <figure><img src="images/settings.png" width="2560" height="2120" alt="Settings tab with forms for identity, DMR server, server password, slot and timing, and AllStarLink nodes."></figure>
+        <figure><img src="images/settings.png" width="2560" height="2120" alt="Settings tab with forms for identity, DMR server, server password, colour code and timing, and AllStarLink nodes."></figure>
       </div>
       <div class="tab">
         <div>

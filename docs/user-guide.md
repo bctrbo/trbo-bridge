@@ -47,7 +47,7 @@ The bridge connects to the DMR server like a hotspot or repeater. Register it fi
 | Server address | ng1.bctrbo.net | The HBP/MMDVM master. |
 | Server UDP port | 56001 | |
 | Password | (from the network) | Entered once, hidden, during install. |
-| Talkgroup and slot | 8772, TS2 | The one talkgroup the bridge carries. |
+| Talkgroup | 8772 | The one talkgroup the bridge carries. Register the bridge on **TS2**: it always uses TS2, and nothing passes on TS1. |
 | Colour code | 1 | |
 
 > **Lock the bridge to its talkgroup on the server.** The bridge passes on everything the server sends it on its
@@ -83,7 +83,7 @@ The bridge connects to the DMR server like a hotspot or repeater. Register it fi
    - **Callsign**, **Radio ID**, **Location** and **Description**.
    - **Source ID for analog calls**: asked only if your radio ID is longer than a DMR ID (a 9-digit ID with SSID).
    - **DMR server address** and **UDP port**.
-   - **Talkgroup**, **Timeslot**, **Colour code**, and **Hang time on the DMR side** (default 2500 ms).
+   - **Talkgroup**, **Colour code**, and **Hang time on the DMR side** (default 2500 ms).
    - **Your ASL radio node**: the node of your repeater or simplex radio. It must exist on this server.
    - **Private node number for the bridge**: a free node number, suggested for you (1998 by default).
    - **Server password**: typed twice, never shown.
@@ -171,7 +171,7 @@ Changes here take effect **immediately**, without a restart, so you can adjust w
 
 ![Settings tab](images/settings.png)
 
-Identity, DMR server, password, slot and timing, and AllStarLink nodes. **Save and apply** restarts the parts of the
+Identity, DMR server, password, colour code and timing, and AllStarLink nodes. **Save and apply** restarts the parts of the
 bridge that the change affects, which drops any call in progress. Changing a node number also restarts Asterisk. The
 server password is never shown: enter a new one twice to replace it.
 
@@ -201,7 +201,7 @@ Run these on the node. Most need `sudo`.
 | `trbo-bridge get talkgroup.tg` | Read one setting (no key: all of them). |
 | `sudo trbo-bridge set audio.to_analog.gain=2.5 --live` | Change audio or talkgroup on the running bridge, not saved. |
 | `sudo trbo-bridge set audio.to_analog.gain=2.5 --live --save` | The same, and saved, without a restart. |
-| `sudo trbo-bridge set talkgroup.slot=1` then `sudo trbo-bridge apply` | Change any setting, then apply it, restarting what is affected. |
+| `sudo trbo-bridge set talkgroup.tg=8772` then `sudo trbo-bridge apply` | Change any setting, then apply it, restarting what is affected. |
 | `trbo-bridge mute off\|usrp\|tlv\|both` | Mute live: `usrp` mutes DMR → analog, `tlv` mutes analog → DMR. |
 | `sudo trbo-bridge uninstall` | Remove the bridge (see below). |
 
@@ -218,6 +218,8 @@ Start with **Logs & checks → Run checks** (or `sudo trbo-bridge doctor`). Comm
 | Server: **No reply yet** | The bridge just restarted. | Wait 30 seconds. |
 | AllStarLink: **Not linked** | The bridge node isn't linked to the radio node. | **Connect** on the Status tab. |
 | Radio **receiving** while nobody talks | COS is stuck or floating on the radio node. | Fix it in that node's own settings (`simpleusb.conf`); trbo-bridge never changes them. |
+| Logged in and linked, but no audio either way | The network has the bridge on TS1. | Set it to TS2 on the server. Radios can still use the talkgroup on TS1 where the server moves calls between slots, as BC-TRBO does. |
+| Check: **config**: `talkgroup.slot must be 2` | An older version allowed TS1, which never worked. | `sudo trbo-bridge set talkgroup.slot=2`, `sudo trbo-bridge apply`, and TS2 on the server. |
 | Check: **talkgroup lock** warning | The server sent a talkgroup or slot other than the bridge's, and your radio transmitted it. | Ask your network to lock the bridge to its talkgroup. |
 | Page: **Log in to asl-web-ui first** | You aren't logged in to asl-web-ui, or your account isn't in the `asl-web-ui` group. | Log in to asl-web-ui, then reload. |
 | Page: **Cannot check your asl-web-ui login** | asl-web-ui isn't answering, or an upgrade changed it. The page refuses everyone until this is fixed. | `systemctl status asl-web-ui`; then check for a trbo-bridge update. |

@@ -34,8 +34,6 @@ func TestFreshInstall(t *testing.T) {
 		"70000",          // bad port
 		"56001",          // port
 		"8772",           // tg
-		"3",              // bad slot
-		"",               // slot default 2
 		"",               // cc default 1
 		"",               // min tx default
 		"1234",           // radio node not on server
@@ -82,7 +80,7 @@ func TestConfigureOnlyChanges(t *testing.T) {
 	h := hints
 	h.LocalNodes, h.OwnPrivate = []int{1998, 1999}, 1998
 	// Accept everything but the talkgroup; keep the password.
-	answers := strings.Repeat("\n", 6) + "91\n" + strings.Repeat("\n", 5) + "n\n\n"
+	answers := strings.Repeat("\n", 6) + "91\n" + strings.Repeat("\n", 4) + "n\n\n"
 	w, out := script(answers)
 	res, err := Run(w, start, h, false)
 	if err != nil {
@@ -93,8 +91,30 @@ func TestConfigureOnlyChanges(t *testing.T) {
 	}
 }
 
+// A bridge.yaml from a version that allowed TS1 is moved to TS2, and the summary says so.
+func TestConfigureMovesTS1ToTS2(t *testing.T) {
+	start, err := config.Parse(examples.Bridge)
+	if err != nil {
+		t.Fatal(err)
+	}
+	start.Talkgroup.Slot = 1
+	h := hints
+	h.LocalNodes, h.OwnPrivate = []int{1998, 1999}, 1998
+	w, out := script(strings.Repeat("\n", 11) + "n\n\n")
+	res, err := Run(w, start, h, false)
+	if err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	if len(res.Changes) != 1 || res.Changes[0] != (config.KV{Key: "talkgroup.slot", Value: "2"}) {
+		t.Errorf("changes %v\n%s", res.Changes, out)
+	}
+	if strings.Contains(out.String(), "Timeslot") || !strings.Contains(out.String(), "talkgroup.slot") {
+		t.Errorf("asked for the slot, or did not show the change:\n%s", out)
+	}
+}
+
 func TestLongRadioIDAsksSourceID(t *testing.T) {
-	answers := "VE7CNC\n302712301\n99999999\n3027123\n\n\nhost\n62031\n91\n\n\n\n\n\n\n"
+	answers := "VE7CNC\n302712301\n99999999\n3027123\n\n\nhost\n62031\n91\n\n\n\n\n\n"
 	w, out := script(answers, "x", "x")
 	res, err := Run(w, config.Defaults(), hints, true)
 	if err != nil {
@@ -109,7 +129,7 @@ func TestDeclineAborts(t *testing.T) {
 	start, _ := config.Parse(examples.Bridge)
 	h := hints
 	h.LocalNodes, h.OwnPrivate = []int{1998, 1999}, 1998
-	w, _ := script(strings.Repeat("\n", 6) + "91\n" + strings.Repeat("\n", 5) + "n\nn\n")
+	w, _ := script(strings.Repeat("\n", 6) + "91\n" + strings.Repeat("\n", 4) + "n\nn\n")
 	if _, err := Run(w, start, h, false); !errors.Is(err, ErrAborted) {
 		t.Errorf("got %v", err)
 	}

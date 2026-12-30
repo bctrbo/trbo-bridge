@@ -21,7 +21,8 @@ server:                       # MMDVM_Bridge [DMR Network]
 talkgroup:
   tg: 8772                   # Analog_Bridge txTg: the real network TG. The server must lock this
                              # peer to the same TG and slot: the bridge relays whatever it is sent
-  slot: 2                    # 1 or 2
+  slot: 2                    # always 2: MMDVM_Bridge drops everything on TS1. The server moves
+                             # calls to the talkgroup's own slot on each repeater
   color_code: 1
   min_tx_ms: 2500            # hang time; applied by restarting Analog_Bridge
 

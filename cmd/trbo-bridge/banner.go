@@ -57,7 +57,7 @@ func welcome() string {
 		{"Links an AllStarLink node to one DMR talkgroup.", ""},
 		{"", ""},
 		{"Have your DMR network registration at hand:", ""},
-		{"  radio ID, server address and port, password, talkgroup and slot.", ""},
+		{"  radio ID, server address and port, password and talkgroup (on TS2).", ""},
 		{"", ""},
 		{"Press Enter to accept a [default]. Nothing is saved until you confirm", ""},
 		{"the summary at the end, and Ctrl-C cancels without changing anything.", ""},

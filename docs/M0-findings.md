@@ -444,3 +444,20 @@ usbinvert, Rx 365, Tx A 650).
     a proper supply and cable.
   - At full load a bare 3B+ reaches its 60 °C soft limit and slows to 1.2 GHz. A call is nowhere near full
     load.
+
+## TS1 does not work (2026-12-30)
+
+VE7NWR-VHF was installed on TG 3183 **TS1**. Login, link and every `doctor` check were fine, but no audio passed
+either way. MMDVM_Bridge logged `Begin TX … slot=1` and sent nothing to the server, and never logged the calls the
+server sent. Reproduced with the pinned amd64 binary against a stand-in HBP server:
+
+| Slot | `Duplex` | `Slot1`/`Slot2` | server → analog | analog → server |
+|---|---|---|---|---|
+| TS1 | 0 | 1/0 | dropped | dropped |
+| TS1 | 1 | 1/0 | passes | dropped |
+| TS1 | 1 | 1/1 | not measured | passes |
+| TS2 | 0 | 0/1 | passes | passes |
+
+MMDVMHost's `DMRNetwork.cpp` has the receive half ("DMO mode slot disabling": TS1 is refused unless duplex). So
+trbo-bridge uses **TS2 only**. hblink3 moves a call between slots per system, so radios on BC-TRBO can still use
+the talkgroup on TS1.

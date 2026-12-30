@@ -52,7 +52,7 @@ type Server struct {
 
 type Talkgroup struct {
 	TG        int `yaml:"tg" json:"tg"`     // Analog_Bridge txTg
-	Slot      int `yaml:"slot" json:"slot"` // Analog_Bridge txTs; MMDVM_Bridge Slot1/Slot2
+	Slot      int `yaml:"slot" json:"slot"` // always 2 (see Slot); Analog_Bridge txTs
 	ColorCode int `yaml:"color_code" json:"color_code"`
 	MinTxMS   int `yaml:"min_tx_ms" json:"min_tx_ms"` // Analog_Bridge minTxTimeMS (restart-only, no live command)
 }
@@ -93,7 +93,7 @@ func Defaults() Config {
 			LocalPort:    62032,
 			Jitter:       360,
 		},
-		Talkgroup: Talkgroup{Slot: 2, ColorCode: 1, MinTxMS: 2500},
+		Talkgroup: Talkgroup{Slot: Slot, ColorCode: 1, MinTxMS: 2500},
 		Audio: Audio{
 			// To DMR: by ear on BC-TRBO in M0 (DVSwitch's AUDIO_UNITY was barely audible).
 			// To analog: measured in M0 on a radio node calibrated to ASL's standard (a 1 kHz test tone at
@@ -131,6 +131,12 @@ func Load(path string) (Config, error) {
 	}
 	return Parse(data)
 }
+
+// Slot is the only timeslot the bridge can use. MMDVM_Bridge runs with Duplex=0
+// (simplex), where it drops every TS1 frame, both ways, without logging it
+// (found on VE7NWR-VHF, 2026-12-30; docs/M0-findings.md). The key stays in
+// bridge.yaml so files written by older versions still load.
+const Slot = 2
 
 // MaxDMRID is the largest DMR source ID (24 bits).
 const MaxDMRID = 16777215
